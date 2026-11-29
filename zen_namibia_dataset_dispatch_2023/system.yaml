@@ -6,6 +6,7 @@ set_nodes:
 - ZAF
 - ZMB
 - ZWE
+conduct_scenario_analysis: true
 reference_year: 2023
 unaggregated_time_steps_per_year: 8760
 aggregated_time_steps_per_year: 2000

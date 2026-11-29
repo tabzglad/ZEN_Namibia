@@ -1,0 +1,12 @@
+access_100:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_access_100
+access_80:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_access_80
+access_90:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_access_90

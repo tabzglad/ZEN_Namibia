@@ -7,11 +7,14 @@ import numpy as np
 import pandas as pd
 from zen_creator import Attribute, Dataset, DatasetCollection, Element
 from zen_creator.utils.attribute import SourceInformation
+from zen_creator.utils.scenario import Scenario
 
 from zen_namibia.datasets.datasets.carrier.nampower import NamPowerDemand
 from zen_namibia.datasets.datasets.carrier.nirp import NIRPDemandGrowth
 from zen_namibia.datasets.datasets.carrier.pypsa import STEPS_PER_YEAR, PyPSA
+from zen_namibia.datasets.dataset_collections.electricity_access import ElectricityAccess
 from zen_namibia.datasets.dataset_collections.regional_demand_shares import RegionalDemandShares
+from zen_namibia.scenarios import scenarios
 from zen_namibia.utils import model_years
 
 
@@ -34,6 +37,7 @@ class ElectricityDemand(DatasetCollection):
             "pypsa": PyPSA(self.source_path),
             "nirp_growth": NIRPDemandGrowth(self.source_path),
             "regional_shares": RegionalDemandShares(self.source_path),
+            "electricity_access": ElectricityAccess(self.source_path),
         }
 
     def energy_gwh(self, year: int) -> float:
@@ -50,11 +54,14 @@ class ElectricityDemand(DatasetCollection):
         rate = self.data["nirp_growth"].annual_growth_rate()
         return float(reported[last]) * (1.0 + rate) ** (year - last)
 
-    def yearly_variation(self, element: Element) -> pd.DataFrame:
-        """Demand in each optimized year relative to the reference year."""
+    def yearly_variation(self, element: Element, access: str = "const") -> pd.DataFrame:
+        """Demand in each optimized year relative to the reference year, for an
+        electricity access scenario (see ElectricityAccess)."""
         years = model_years(element)
         base = self.energy_gwh(element.config.system.reference_year)
-        factors = [self.energy_gwh(year) / base for year in years]
+        access_data = self.data["electricity_access"]
+        factors = [self.energy_gwh(year) / base * access_data.demand_factor(year, access)
+                   for year in years]
         return pd.DataFrame(
             {node: factors for node in self.data["regional_shares"].shares().index},
             index=pd.Index(years, name="year"),
@@ -108,11 +115,17 @@ class ElectricityDemand(DatasetCollection):
         reference_year = element.config.system.reference_year
         profile_year = self.data["pypsa"].profile_year
         rate = self.data["nirp_growth"].annual_growth_rate()
+        access_data = self.data["electricity_access"]
+        access_scenarios = [
+            Scenario(name, yearly_variations_df=self.yearly_variation(element, access))
+            for name, access in scenarios()
+        ]
         return element.demand.set_data(
             default_value=0.0,
             unit=element.power_unit,
             df=self.regional_profiles(reference_year),
             yearly_variations_df=self.yearly_variation(element),
+            scenarios=access_scenarios,
             source=SourceInformation(
                 description=(
                     "Hourly electricity demand profile for reference year "
@@ -123,7 +136,11 @@ class ElectricityDemand(DatasetCollection):
                     f"{rate:.1%} per year. Split over the Namibian nodes by their share of "
                     "annual use: distributor sales (ECB 2022) plus the largest mines ("
                     + ", ".join(f"{n} {v:.1%}" for n, v in
-                                self.data["regional_shares"].shares().items()) + ")."
+                                self.data["regional_shares"].shares().items()) + "). "
+                    "Default scenario: " + access_data.describe("const")
+                    + ". Access scenarios: " + "; ".join(
+                        f"access_{a}: " + access_data.describe(a) for a in ("80", "90", "100"))
+                    + " (Mission 300 national energy compact; UN WPP 2024)."
                 ),
                 metadata=self.metadata,
             ),

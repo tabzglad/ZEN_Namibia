@@ -5,7 +5,7 @@ demand
 ------
 
 Step 1
-Hourly electricity demand profile for reference year 2023; PyPSA hourly shape calibrated to NamPower annual energy and peak for 2023, flat annual average otherwise. Later optimized years scale the profile with NamPower reported energy, then NIRP 2022 growth of 2.7% per year. Split over the Namibian nodes by their share of annual use: distributor sales (ECB 2022) plus the largest mines (NAM_NORTH 30.0%, NAM_CENTRAL 32.0%, NAM_COAST 29.6%, NAM_SOUTH 8.5%).
+Hourly electricity demand profile for reference year 2023; PyPSA hourly shape calibrated to NamPower annual energy and peak for 2023, flat annual average otherwise. Later optimized years scale the profile with NamPower reported energy, then NIRP 2022 growth of 2.7% per year. Split over the Namibian nodes by their share of annual use: distributor sales (ECB 2022) plus the largest mines (NAM_NORTH 30.0%, NAM_CENTRAL 32.0%, NAM_COAST 29.6%, NAM_SOUTH 8.5%). Default scenario: access rate constant at 59.5% (2023). Access scenarios: access_80: access rate linear from 59.5% (2023) to 80% in 2040; demand scaled by access / 59.5%; access_90: access rate linear from 59.5% (2023) to 90% in 2040; demand scaled by access / 59.5%; access_100: access rate linear from 59.5% (2023) to 100% in 2040; demand scaled by access / 59.5% (Mission 300 national energy compact; UN WPP 2024).
 
 **Citations**
 
@@ -17,6 +17,10 @@ Hourly electricity demand profile for reference year 2023; PyPSA hourly shape ca
   - **manual_large_customers**: ZEN Namibia (2026). Electricity use of Namibia's largest mines. ZEN Namibia, data/raw_data/02-carrier/manual_large_customers/large_customers.csv.. Note: Compiled from Swakop Uranium (2024), Rossing (2023), Dundee Precious Metals (2022) and pv magazine (2024); some values derived or estimated (basis column)
   - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
   - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
+- **electricity_access**:
+  - **national_energy_compact**: Ministry of Mines and Energy, Namibia (2025). Namibia National Energy Compact (Mission 300). Mission 300 Africa Energy Summit, Dar es Salaam (World Bank and African Development Bank). https://thedocs.worldbank.org/en/doc/8b7f99a2b9e318450063dc9d1009c669-0010012025/original/Namibia-National-Energy-Compact-Mission-300.pdf. Note: 2030 target confirmed by New Era (16 June 2025); 2040 deadline by The Brief (21 January 2025)
+  - **un_world_population_prospects**: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024. United Nations, DESA, Population Division. https://population.un.org/wpp/. Note: Namibia, total population on 1 July, estimates to 2023 and medium-variant projection after; values as republished by statisticstimes.com and worldometers.info
+  - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 
 availability_import
 -------------------

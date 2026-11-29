@@ -21,3 +21,5 @@ line_capacity_400kv,550,MW,"transfer capacity per 400 kV circuit: surge impedanc
 line_capacity_330kv,360,MW,"transfer capacity per 330 kV circuit: SIL of about 360 MW, interpolated from Kundur (1994) Table 6.1 (345 kV: about 420 MW); see line_capacity_400kv"
 line_capacity_220kv,130,MW,"transfer capacity per 220 kV circuit: SIL of about 130 MW, from Kundur (1994) Table 6.1 (230 kV: about 140 MW); see line_capacity_400kv"
 nampower_distribution_central_share,0.5,1,"share of NamPower Distribution's end-user sales (ECB Statistical Bulletin 2022) in the Central node; the rest is in the South. The bulletin does not split them by region; NamPower distributes mainly in rural central and southern Namibia"
+access_target_2040_low,0.80,1,"scenario access_80: electricity access rate reached in 2040, linear from the 2023 rate (Jan's suggestion of 80% and 90% between today's rate and universal access)"
+access_target_2040_mid,0.90,1,"scenario access_90: electricity access rate reached in 2040, linear from the 2023 rate"

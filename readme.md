@@ -6,7 +6,9 @@ allowed, green hydrogen for Hyphen Phase 1) on 2,000 representative hours.
 Namibia has four nodes (North, Central, Coast, South) joined by NamPower's
 transmission corridors, plus its neighbours South Africa (`ZAF`), Zambia
 (`ZMB`) and Zimbabwe (`ZWE`), joined by cross-border power lines. Zimbabwe
-connects to Namibia only through Zambia.
+connects to Namibia only through Zambia. Besides the default (constant
+electricity access), ZEN-garden runs three electricity access scenarios
+(80%, 90% and 100% access in 2040; see `data/raw_data/README.md`).
 
 ## Setup
 
@@ -46,7 +48,8 @@ listing where its values come from.
 - `zen_namibia/datasets/datasets/` — one dataset class per source, by
   category: `energy_system/` (model nodes), `carrier/` (NamPower demand, trade
   and prices; import contracts; NIRP demand growth; PyPSA demand shape; SAPP
-  market prices; INSEE HFO prices; Hyphen hydrogen project), `technology/`
+  market prices; INSEE HFO prices; Hyphen hydrogen project; UN WPP
+  population; Mission 300 access targets), `technology/`
   (NamPower capacities and plant performance; NamPower project costs and
   committed projects; Otjikoto fact sheet; NIRP 2022 plant data; IRENA;
   IEA; US DOE; Rozzi et al.; Renewables.ninja; SAPP transfer limits; own
@@ -54,7 +57,7 @@ listing where its values come from.
   CPI; ECB exchange rates) and `assumptions/` (all of ZEN Namibia's own
   modelling assumptions, from `05-assumptions/zen_namibia_assumptions.csv`).
 - `zen_namibia/datasets/dataset_collections/` — combine several sources:
-  electricity demand and trade, fuel prices, technology costs, hydrogen
+  electricity demand, access and trade, fuel prices, technology costs, hydrogen
   demand and technology costs, renewable fleet, hydro and thermal
   availability, interconnectors, and currency conversion.
 - `create_model.py` — builds and writes the dataset (existing-capacity

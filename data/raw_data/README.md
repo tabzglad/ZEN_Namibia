@@ -13,6 +13,8 @@ are all in one file, `05-assumptions/zen_namibia_assumptions.csv`.
 | --- | --- | --- |
 | `01-energy_system/manual_nodes/` | `nodes.csv` | model nodes: four Namibian regions (North, Central, Coast, South) and the neighbours; role in trade (domestic, SAPP market, contract), the hydrogen node, coordinates of a main town |
 | | `plant_locations.csv` | node of NamPower's existing plants (Van Eck, Anixas I, Ruacana, Omburu PV) and of the Rosh Pinah wind reference site |
+| `02-carrier/un_wpp/` | `population_namibia_2024.csv` | Namibia's population 2020–2050, UN World Population Prospects 2024 (medium variant) |
+| `02-carrier/mission_300/` | `national_energy_compact.csv` | electricity access 59.5% in 2023, 70% target for 2030, universal access by 2040 (Mission 300 national energy compact, 2025) |
 | `02-carrier/nampower/` | `demand.csv` | annual energy use, average and peak demand, sales |
 | | `imports_exports.csv` | observed annual imports by origin and exports (GWh), and imports over the Zambezi Link Interconnector (`imports_zli_gwh`, FY2022/23 only: 1,396.2 GWh, NamPower IAR 2023 p. 84), retained for comparison |
 | | `import_contracts.csv` | NamPower's import contracts (ZESCO 180 MW, ZPC 80 MW, Eskom 100 MW firm + 300 MW non-firm) with 2023 imports and sources |
@@ -44,7 +46,27 @@ are all in one file, `05-assumptions/zen_namibia_assumptions.csv`.
 | | `renewable_plants_future_expansion.csv` | solar plants outside the 2023 roster; excluded from the active fleet |
 | `04-monetary/bank_of_namibia/` | `bank_of_namibia.csv` | N$/EUR 2020 and 2023, all-items CPI 2020 and 2023 |
 | `04-monetary/ecb/` | `usd_per_eur_annual.csv`, `usd_per_eur_monthly.csv` | ECB USD/EUR reference rates: 2020 and 2023 averages, 2023 monthly |
-| `05-assumptions/` | `zen_namibia_assumptions.csv` | all own modelling assumptions (discount rate, value of lost load, O&M shares, lifetimes, battery efficiency, HFO and hydrogen energy content, hydro smoothing, line tie-breaker cost), each with a reason |
+| `05-assumptions/` | `zen_namibia_assumptions.csv` | all own modelling assumptions (discount rate, value of lost load, O&M shares, lifetimes, battery efficiency, HFO and hydrogen energy content, hydro smoothing, line tie-breaker cost, access targets of the 80% and 90% scenarios), each with a reason |
+
+## Electricity access scenarios
+
+ZEN-garden runs the default model plus three access scenarios
+(`zen_namibia/scenarios.py`, `ElectricityAccess`):
+
+| Scenario | Electricity demand |
+| --- | --- |
+| default (constant access) | access stays at 59.5% (2023); demand grows as before (NamPower actuals, then NIRP 2.7%/yr) |
+| `access_80`, `access_90` | access rises linearly to 80% / 90% in 2040 (assumptions file) |
+| `access_100` | universal access in 2040 (Mission 300 compact) |
+
+The NIRP load forecast already includes population growth at today's access
+rate, so it is kept as the constant-access baseline. Each newly connected
+person uses as much as the average connected person today (national demand /
+(population x access rate)), growing with the baseline, so demand is the
+baseline times access(year) / 59.5%: +68% in 2040 with universal access.
+Because mines and industry are in that average, this is an upper bound for
+the demand of new (mostly rural) household connections. All regions are
+scaled by the same factor.
 
 ## How the 2023 model is set up
 
