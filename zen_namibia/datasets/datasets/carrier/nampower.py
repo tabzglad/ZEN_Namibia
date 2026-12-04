@@ -9,7 +9,7 @@ from zen_creator import Attribute, Dataset, Element, MetaData
 from zen_creator.datasets.datasets.metadata import SourceInformation
 
 from zen_namibia.datasets.datasets._item_table import ItemValues, read_item_table
-from zen_namibia.utils import model_years
+from zen_namibia.utils import DATA_YEAR, model_years
 
 DEMAND_COLUMNS = [
     "year",
@@ -20,7 +20,7 @@ DEMAND_COLUMNS = [
 
 
 def nampower_metadata(name: str) -> MetaData:
-    """Return the citation shared by all NamPower datasets."""
+    """Citation shared by the NamPower datasets."""
     return MetaData(
         name=name,
         title="NamPower annual reports and statistics 2019-2025",
@@ -32,7 +32,7 @@ def nampower_metadata(name: str) -> MetaData:
 
 
 class NamPowerPrices(ItemValues, Dataset[pd.DataFrame]):
-    """Average electricity import and export prices and the Van Eck coal price (N$)."""
+    """Average electricity import price and the Van Eck coal price (N$)."""
 
     name = "nampower_prices"
 
@@ -72,16 +72,14 @@ class NamPowerTrade(Dataset[pd.DataFrame]):
         return year, float(self.data.loc[year, "exports_gwh"])
 
     def get_availability_export_yearly(self, element: Element, node: str) -> Attribute:
-        """Annual exports at the export node: unbounded in the reference year
-        (calibrated 2023 run); in later years capped at NamPower's latest
-        reported exports, so that new capacity is built for Namibia and
-        hydrogen, not for sales into SAPP at a fixed price."""
+        """Annual exports at the export node: unbounded in the data year
+        (calibration); later capped at NamPower's latest reported exports, so
+        new capacity serves Namibia and hydrogen, not SAPP sales at a fixed price."""
         year_reported, exports_gwh = self.latest_exports_gwh()
-        reference_year = element.config.system.reference_year
         years = model_years(element)
         df = pd.DataFrame(
             {"availability_export_yearly": [
-                inf if year == reference_year else exports_gwh * 1000.0 for year in years
+                inf if year == DATA_YEAR else exports_gwh * 1000.0 for year in years
             ]},
             index=pd.MultiIndex.from_tuples([(node, y) for y in years], names=["node", "year"]),
         )
@@ -89,7 +87,7 @@ class NamPowerTrade(Dataset[pd.DataFrame]):
             default_value=inf, unit=f"{element.power_unit}*h", df=df,
             source=SourceInformation(
                 description=(
-                    f"Exports at {node} unbounded in {reference_year}; in later years capped at "
+                    f"Exports at {node} unbounded in {DATA_YEAR} (calibration); in later years capped at "
                     f"NamPower's {year_reported} exports ({exports_gwh:,.0f} GWh)."
                 ),
                 metadata=self.metadata,
@@ -112,11 +110,7 @@ class NamPowerDemand(Dataset[pd.DataFrame]):
         data = pd.read_csv(self.path)
         missing = set(DEMAND_COLUMNS).difference(data.columns)
         if missing:
-            raise ValueError(
-                "demand.csv must include year, average_demand_mw, "
-                "energy_consumption_gwh, and peak_demand_mw; "
-                f"missing: {', '.join(sorted(missing))}"
-            )
+            raise ValueError(f"demand.csv is missing columns: {', '.join(sorted(missing))}")
         data = data[DEMAND_COLUMNS].copy()
         data["node"] = "NAM"
         data = data.rename(columns={"average_demand_mw": "demand_mw"})
@@ -132,7 +126,7 @@ class NamPowerDemand(Dataset[pd.DataFrame]):
         return data
 
     def demand_in(self, year: int) -> pd.Series:
-        """Return the row of demand.csv for one year."""
+        """Row of demand.csv for a year."""
         rows = self.data.loc[self.data.year == year]
         if rows.empty:
             raise ValueError(f"No demand data for {year} in demand.csv")

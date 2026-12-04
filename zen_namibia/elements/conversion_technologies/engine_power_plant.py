@@ -17,11 +17,8 @@ from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 
 
 class EnginePowerPlant(ConversionTechnology):
-    """New fuel-oil engine plants like Anixas II (54 MW, commissioned 2024).
-
-    Assumptions: the NIRP heat rate and O&M of Anixas I, and the estimated
-    HFO price (Anixas II runs on VLSFO/diesel and is gas-ready).
-    """
+    """New fuel-oil engines like Anixas II (54 MW, 2024), with the NIRP heat rate
+    and O&M of Anixas I."""
 
     name: str = "engine_power_plant"
 

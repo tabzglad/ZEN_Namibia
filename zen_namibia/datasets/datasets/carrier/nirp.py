@@ -35,5 +35,5 @@ class NIRPDemandGrowth(Dataset[pd.DataFrame]):
     def annual_growth_rate(self) -> float:
         rate = float(self.data.loc["annual_growth_rate", "value"])
         if not -0.5 < rate < 0.5:
-            raise ValueError("demand_growth.csv annual_growth_rate must be a fraction, e.g. 0.027")
+            raise ValueError("demand_growth.csv annual_growth_rate must be a fraction (0.027)")
         return rate

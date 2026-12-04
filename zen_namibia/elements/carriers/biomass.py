@@ -13,9 +13,5 @@ class Biomass(ImportedFuel):
 
     name: str = "biomass"
 
-    availability_note = (
-        "Assumption: no volume limit; ample resource: NamPower estimates that only 13% of the harvestable bush near Otjikoto would be used over 25 years."
-    )
-
     def __init__(self, model: Model, power_unit: str = "MW"):
         super().__init__(model=model, power_unit=power_unit)

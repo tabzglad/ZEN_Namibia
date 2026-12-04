@@ -16,12 +16,9 @@ PLANT_COLUMNS = [
 
 
 class ManualRenewablePlants(Dataset[pd.DataFrame]):
-    """Hand-compiled list of Namibia's 2023 wind and solar plants.
-
-    Each row gives a plant's installed capacity, its model node (from its
-    coordinates and administrative region) and the name of its Renewables.ninja profile. The capacity factors are calculated from those
-    profiles.
-    """
+    """Namibia's 2023 wind and solar plants: capacity, node (from coordinates
+    and region) and Renewables.ninja profile, from which the capacity factors
+    are calculated."""
 
     name = "manual_renewable_plants"
 
@@ -54,31 +51,18 @@ class ManualRenewablePlants(Dataset[pd.DataFrame]):
         data = raw[PLANT_COLUMNS].copy()
         if "project_category" in raw.columns:
             data["project_category"] = raw["project_category"].fillna("")
-        data["capacity_mw"] = pd.to_numeric(
-            data["capacity_mw"], errors="raise"
-        )
-        data["capacity_factor_2023_percent"] = pd.to_numeric(
-            data["capacity_factor_2023_percent"], errors="raise"
-        )
+        for column in ("capacity_mw", "capacity_factor_2023_percent"):
+            data[column] = pd.to_numeric(data[column], errors="raise")
         if data[PLANT_COLUMNS].isna().any().any() or data["plant"].duplicated().any():
-            raise ValueError(
-                "renewable_plants.csv has blank values or duplicate plant names"
-            )
-        if (data["capacity_mw"] < 0).any() or not data[
-            "capacity_factor_2023_percent"
-        ].between(0, 100).all():
-            raise ValueError(
-                "Plant capacities must be non-negative and capacity factors "
-                "must be percentages from 0 to 100"
-            )
+            raise ValueError("renewable_plants.csv has blank values or duplicate plants")
+        if ((data["capacity_mw"] < 0).any()
+                or not data["capacity_factor_2023_percent"].between(0, 100).all()):
+            raise ValueError("renewable_plants.csv needs capacities >= 0 and capacity factors "
+                             "in 0-100%")
         if not set(data["technology"]).issubset({"wind", "solar"}):
             raise ValueError("technology must be wind or solar")
         return data
 
     def plants(self, technology: str) -> pd.DataFrame:
-        """Return the plants listed for ``wind`` or ``solar``."""
+        """Plants of ``wind`` or ``solar``."""
         return self.data.loc[self.data.technology == technology]
-
-    def capacity_mw(self, technology: str) -> float:
-        """Sum the plant capacities listed for ``wind`` or ``solar``."""
-        return float(self.plants(technology)["capacity_mw"].sum())

@@ -14,12 +14,12 @@ from zen_namibia.datasets.datasets.technology.nampower import (
     NamPowerCapacities,
 )
 from zen_namibia.datasets.datasets.technology.nirp import NIRP2022
-from zen_namibia.utils import capacity_existing_df, capacity_limit_df
+from zen_namibia.utils import DATA_YEAR, capacity_existing_df, capacity_limit_df
 
 
 class ThermalFleet(DatasetCollection):
-    """NamPower's existing non-expandable plants (Van Eck, Anixas I, Ruacana):
-    installed capacity at their node and the share of it they can deliver."""
+    """NamPower's non-expandable plants (Van Eck, Anixas I, Ruacana): installed
+    capacity at their node and the share they can deliver."""
 
     name = "thermal_fleet"
 
@@ -38,7 +38,7 @@ class ThermalFleet(DatasetCollection):
         return {node: self.data["nampower_capacities"].plant_capacity(element)}
 
     def get_capacity_existing(self, element: Element) -> Attribute:
-        year = element.config.system.reference_year
+        year = DATA_YEAR
         (node, mw), = self._capacity_by_node(element).items()
         return element.capacity_existing.set_data(
             default_value=0.0, unit=element.power_unit,
@@ -49,12 +49,12 @@ class ThermalFleet(DatasetCollection):
         )
 
     def get_capacity_limit(self, element: Element) -> Attribute:
-        """No new capacity: capped at the existing plant at its node, zero elsewhere."""
+        """Capped at the existing plant at its node, zero elsewhere."""
         return element.capacity_limit.set_data(
             default_value=0.0, unit=element.power_unit,
             df=capacity_limit_df(element, self._capacity_by_node(element)),
-            source=cite(self, "Capped at the installed capacity in every year (not "
-                              "expandable); zero at all other nodes.",
+            source=cite(self, "Installed capacity in every year (not expandable); zero at "
+                              "other nodes.",
                         "nampower_capacities", "manual_plant_locations"),
         )
 
@@ -67,7 +67,7 @@ class ThermalFleet(DatasetCollection):
         nameplate = capacities.plant_capacity(element)
         net = self.data["nirp_2022"].value("anixas_net_capacity")
         if nameplate <= 0 or net > nameplate:
-            raise ValueError("Anixas I net capacity must be positive and no greater than nameplate")
+            raise ValueError("Anixas I net capacity must be in (0, nameplate]")
         return element.max_load.set_data(
             default_value=net / nameplate, unit="1",
             source=cite(self, f"Anixas I net output in the NIRP 2022 ({net:g} MW) / NamPower "

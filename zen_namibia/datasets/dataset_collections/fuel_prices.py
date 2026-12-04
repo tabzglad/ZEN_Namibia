@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from math import inf
 from pathlib import Path
 
 from zen_creator import Attribute, Dataset, DatasetCollection, Element
+from zen_creator.datasets.datasets.metadata import AssumptionInformation
 
 from zen_namibia.datasets.dataset_collections._sources import cite
 from zen_namibia.datasets.dataset_collections.monetary_conversion import (
@@ -43,26 +45,21 @@ class FuelPrices(DatasetCollection):
         return self.data["monetary_conversion"]
 
     def coal_price(self) -> float:
-        """Van Eck coal price per MWh of coal: N$/t divided by the coal energy
-        content implied by the NIRP heat rate and coal use."""
+        """Van Eck coal price per MWh of coal (energy content from the NIRP heat rate)."""
         nad_per_tonne = self.data["nampower_prices"].value("coal_price")
         return self._money.nad_to_euro(nad_per_tonne / self.data["nirp_2022"].coal_mwh_per_tonne())
 
     def hfo_price(self) -> float:
-        """Estimated delivered HFO price for Anixas in the price year.
-
-        The NIRP 2020 delivered price is split into the 2020 market price
-        (NW Europe HFO 380 cst FOB) and a delivery cost (shipping, inland
-        transport, handling, margins). The price-year price is that year's
-        market price plus the 2020 delivery cost scaled with the Namibian CPI.
-        """
+        """Delivered HFO price for Anixas in the price year: that year's FOB market
+        price (NW Europe HFO 380 cst) plus the NIRP 2020 delivery cost (delivered
+        price minus the 2020 FOB price), CPI-scaled."""
         gj_per_tonne = self.data["assumptions"].value("hfo_energy_content")
         insee = self.data["insee"]
         fob_2020 = (insee.hfo_fob_eur_per_tonne(NIRP_PRICE_YEAR) / gj_per_tonne
                     * self._money.nad_per_eur(NIRP_PRICE_YEAR))
         delivery_2020 = self.data["nirp_2022"].value("hfo_delivered_price_2020") - fob_2020
         if delivery_2020 <= 0:
-            raise ValueError("NIRP 2020 HFO price must exceed the 2020 FOB market price")
+            raise ValueError("NIRP 2020 HFO price must exceed the 2020 FOB price")
         fob = insee.hfo_fob_eur_per_tonne(PRICE_YEAR) / gj_per_tonne * self._money.nad_per_eur()
         delivered = fob + delivery_2020 * self._money.cpi_factor(NIRP_PRICE_YEAR)  # N$/GJ
         return self._money.nad_to_euro(delivered * GJ_PER_MWH)
@@ -76,21 +73,30 @@ class FuelPrices(DatasetCollection):
     def get_price_import(self, element: Element) -> Attribute:
         sources = {
             "coal": (self.coal_price, cite(
-                self, "Van Eck coal price (NamPower, FY2022/23) per MWh of coal, using the coal "
-                      "energy content implied by the NIRP heat rate and coal use; N$ to euros "
-                      "at the 2023 Bank of Namibia rate.",
+                self, "Van Eck coal price (NamPower, FY2022/23) per MWh of coal, energy content "
+                      "from the NIRP heat rate and coal use; 2023 Bank of Namibia N$/EUR rate.",
                 "nampower_prices", "nirp_2022", "monetary_conversion")),
             "hfo": (self.hfo_price, cite(
-                self, "Estimated 2023 delivered HFO price for Anixas: the NIRP 2020 delivered "
-                      "price minus the 2020 INSEE market price gives a delivery cost, which is "
-                      "scaled to 2023 with the Namibian CPI and added to the 2023 INSEE market "
-                      "price; N$ to euros at the Bank of Namibia rates.",
+                self, "Estimated 2023 delivered HFO price for Anixas: 2023 INSEE market price "
+                      "plus the NIRP 2020 delivery cost (delivered minus 2020 INSEE price), "
+                      "CPI-scaled to 2023; Bank of Namibia N$/EUR rates.",
                 "nirp_2022", "insee", "assumptions", "monetary_conversion")),
             "biomass": (self.biomass_price, cite(
-                self, "Otjikoto wood-chip price per tonne divided by the wood-chip energy "
-                      "content; N$ to euros at the 2023 Bank of Namibia rate.",
+                self, "Otjikoto wood-chip price per tonne / wood-chip energy content; 2023 Bank "
+                      "of Namibia N$/EUR rate.",
                 "nampower_otjikoto", "monetary_conversion")),
         }
         price, source = sources[element.name]
         return element.price_import.set_data(
             default_value=price(), unit=f"Euro/({element.power_unit}*h)", source=source)
+
+    def get_availability_import(self, element: Element) -> Attribute:
+        """No volume limit on any fuel."""
+        notes = {"biomass": "Assumption: no volume limit; ample resource: NamPower estimates "
+                            "that only 13% of the harvestable bush near Otjikoto would be used "
+                            "over 25 years."}
+        return element.availability_import.set_data(
+            default_value=inf, unit=element.power_unit,
+            source=AssumptionInformation(description=notes.get(
+                element.name, "Assumption: the fuel can be bought without a volume limit.")),
+        )

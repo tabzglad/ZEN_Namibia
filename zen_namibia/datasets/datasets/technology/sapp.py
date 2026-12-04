@@ -41,17 +41,12 @@ class SAPPTransferLimits(Dataset[pd.DataFrame]):
         return self.source_path / "03-technology" / "sapp" / "interconnectors.csv"
 
     def _set_data(self) -> pd.DataFrame:
-        """Return the interconnectors in the model (`in_model` = yes).
-
-        Rows with `in_model` = no (planned or distribution-level links) are
-        documented in the file but create no nodes or lines.
-        """
+        """Interconnectors with `in_model` = yes; the others are documentation only."""
         raw = pd.read_csv(self.path)
         missing = set(LIMIT_COLUMNS + ["in_model"]).difference(raw.columns)
         if missing:
-            raise ValueError(
-                "interconnectors.csv is missing columns: " + ", ".join(sorted(missing))
-            )
+            raise ValueError("interconnectors.csv is missing columns: "
+                             + ", ".join(sorted(missing)))
         if raw["interconnector"].duplicated().any():
             raise ValueError("interconnectors.csv has duplicate interconnectors")
         flags = raw["in_model"].str.strip().str.lower()
@@ -69,18 +64,9 @@ class SAPPTransferLimits(Dataset[pd.DataFrame]):
         return data
 
     def edge_capacities(self) -> pd.Series:
-        """Model transfer limit per directed edge in MW, summing parallel lines.
-
-        Uses `model_limit_mw`, which equals the SAPP applicable limit unless
-        the source column documents a reason to differ.
-
-        SAPP lists each line in one direction only (into Namibia, and Zambia to
-        Zimbabwe for Kariba). The same limit is assumed for the reverse
-        direction unless that direction is listed.
-        """
-        listed = self.data.groupby(["node_from", "node_to"])[
-            "model_limit_mw"
-        ].sum()
+        """`model_limit_mw` per directed edge in MW, parallel lines summed. SAPP
+        lists one direction per line; the reverse gets the same limit unless listed."""
+        listed = self.data.groupby(["node_from", "node_to"])["model_limit_mw"].sum()
         capacities = {
             edge_name(node_from, node_to): limit
             for (node_from, node_to), limit in listed.items()

@@ -15,6 +15,6 @@ source euler/modules.sh
 source "$HOME/venvs/zen_namibia/bin/activate"
 
 echo "Job $SLURM_JOB_ID on $(hostname), $SLURM_CPUS_PER_TASK cores, commit $(git rev-parse --short HEAD)"
-python create_model.py
-python run_zen_garden.py
-echo "Done. Results in outputs_dispatch_2023/"
+python create_model.py "${1:-planning}"
+python run_zen_garden.py "${1:-planning}"
+echo "Done. Results in outputs_2030_2040/ (planning) or outputs_dispatch_2023/ (calibration)"

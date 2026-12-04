@@ -12,12 +12,9 @@ GJ_PER_MWH = 3.6
 
 
 class NIRP2022(ItemValues, Dataset[pd.DataFrame]):
-    """Plant parameters and costs from Namibia's NIRP Review and Update (2022).
-
-    Van Eck and Anixas heat rates, Anixas net capacity, fixed and variable
+    """NIRP 2022 plant data: Van Eck and Anixas heat rates, Anixas net capacity,
     O&M of Van Eck, Anixas and Ruacana (N$, 2020-2021 data), and the 2020
-    delivered HFO price.
-    """
+    delivered HFO price."""
 
     name = "nirp_2022"
 

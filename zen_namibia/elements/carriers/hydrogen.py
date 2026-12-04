@@ -11,12 +11,8 @@ from zen_namibia.datasets.dataset_collections.hydrogen_demand import HydrogenDem
 
 
 class Hydrogen(Carrier):
-    """Green hydrogen for export (as ammonia), produced in Namibia.
-
-    Demand is Hyphen Phase 1, flat over the year, from its first production
-    year. Hydrogen cannot be imported (zen-creator default), so it must come
-    from Namibian electrolysers. Measured in MW of hydrogen (lower heating value).
-    """
+    """Green hydrogen (MW, lower heating value): flat demand of the hydrogen
+    projects; not importable, so it comes from Namibian electrolysers."""
 
     name: str = "hydrogen"
 

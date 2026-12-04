@@ -14,15 +14,11 @@ from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 
 
 class RegionalDemandShares(DatasetCollection):
-    """Share of Namibia's electricity demand at each Namibian node.
-
-    End-user sales of the distributors (ECB 2022) plus the largest direct mine
-    customers, by node. NamPower Distribution's sales have no region and are
-    split between Central and South by assumption. About 85% of NamPower's
-    sales are covered; the rest (distribution losses and direct customers
-    without published use, e.g. Rosh Pinah, Namdeb, NamWater) is assumed to
-    follow the same split, so the South share is probably a lower bound.
-    """
+    """Share of Namibia's electricity demand at each Namibian node: distributor
+    sales (ECB 2022) plus the largest mines. NamPower Distribution's sales are
+    split between Central and South by assumption. The uncovered ~15% (losses,
+    customers without published use) follows the same split, so the South share
+    is probably a lower bound."""
 
     name = "regional_demand_shares"
 
@@ -50,7 +46,7 @@ class RegionalDemandShares(DatasetCollection):
         nodes = self.data["manual_nodes"].domestic_nodes()
         unknown = set(energy.index).difference(nodes)
         if unknown:
-            raise ValueError(f"Demand assigned to nodes that are not Namibian nodes: {unknown}")
+            raise ValueError(f"Demand at non-Namibian nodes: {unknown}")
         return energy.reindex(nodes, fill_value=0.0)
 
     def shares(self) -> pd.Series:

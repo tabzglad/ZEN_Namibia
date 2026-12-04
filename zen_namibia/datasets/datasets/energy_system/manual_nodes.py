@@ -10,17 +10,18 @@ from zen_creator.datasets.datasets.metadata import AssumptionInformation, Source
 from zen_namibia.utils import capacity_limit_df
 
 EARTH_RADIUS_KM = 6371.0
-ROLES = {"domestic", "sapp_market", "contract"}
+ROLES = {"domestic", "hydrogen_export", "sapp_market", "contract"}
 
 
 class ManualNodes(Dataset[pd.DataFrame]):
-    """The model's nodes: four Namibian regions and the neighbours Namibia trades with.
+    """The model's nodes: four Namibian regions, Hyphen's hydrogen site and the
+    neighbours Namibia trades with.
 
-    The Namibian nodes hold the demand and the plants; the neighbours only
-    supply imports and take exports. ``role`` says how each node trades,
-    ``hydrogen`` marks the node of Hyphen's hydrogen plant, and the
-    coordinates (a main town of each region) are used only for line distances.
-    Note: "NA" is avoided as a node name because pandas reads it as missing data.
+    Domestic nodes hold demand and plants; the hydrogen_export node is Hyphen's
+    site; neighbours only import and export. ``profiles_from`` names the node
+    whose wind and solar profiles a node without plants uses. Coordinates (a
+    main town per region) give line distances only. "NA" is not used as a node
+    name: pandas reads it as missing.
     """
 
     name = "manual_nodes"
@@ -40,7 +41,7 @@ class ManualNodes(Dataset[pd.DataFrame]):
 
     def _set_data(self) -> pd.DataFrame:
         data = pd.read_csv(self.path, keep_default_na=False)
-        required = {"node", "lon", "lat", "role", "hydrogen"}
+        required = {"node", "lon", "lat", "role", "profiles_from"}
         missing = required.difference(data.columns)
         if missing:
             raise ValueError(f"nodes.csv is missing columns: {', '.join(sorted(missing))}")
@@ -50,9 +51,11 @@ class ManualNodes(Dataset[pd.DataFrame]):
             raise ValueError(f"nodes.csv role must be one of {sorted(ROLES)}")
         if (data["role"] == "sapp_market").sum() != 1 or (data["role"] == "domestic").sum() < 1:
             raise ValueError("nodes.csv needs one sapp_market node and at least one domestic node")
-        data["hydrogen"] = data["hydrogen"].str.strip().str.lower() == "yes"
-        if data["hydrogen"].sum() != 1 or data.loc[data["hydrogen"], "role"].iloc[0] != "domestic":
-            raise ValueError("nodes.csv needs exactly one domestic hydrogen node")
+        if (data["role"] == "hydrogen_export").sum() != 1:
+            raise ValueError("nodes.csv needs exactly one hydrogen_export node")
+        sources = set(data["profiles_from"]) - {""}
+        if not sources.issubset(data.loc[data["role"] == "domestic", "node"]):
+            raise ValueError("nodes.csv profiles_from must name domestic nodes")
         for column in ("lon", "lat"):
             data[column] = pd.to_numeric(data[column], errors="raise")
         return data.set_index("node")
@@ -61,8 +64,17 @@ class ManualNodes(Dataset[pd.DataFrame]):
         return self.data.index
 
     def domestic_nodes(self) -> list[str]:
-        """The Namibian nodes."""
+        """The Namibian grid regions, which hold the electricity demand."""
         return list(self.data.index[self.data["role"] == "domestic"])
+
+    def namibian_nodes(self) -> list[str]:
+        """The grid regions plus Hyphen's hydrogen site."""
+        return self.domestic_nodes() + [self.hydrogen_node()]
+
+    def profile_nodes(self) -> dict[str, str]:
+        """Nodes without plants of their own -> node whose wind and solar profiles they use."""
+        rows = self.data.loc[self.data["profiles_from"] != "", "profiles_from"]
+        return rows.to_dict()
 
     def sapp_market_node(self) -> str:
         """Node where Namibia trades at the SAPP market price (SAPP market and Eskom)."""
@@ -70,7 +82,7 @@ class ManualNodes(Dataset[pd.DataFrame]):
 
     def hydrogen_node(self) -> str:
         """Node of Hyphen's hydrogen plant and export port."""
-        return str(self.data.index[self.data["hydrogen"]][0])
+        return str(self.data.index[self.data["role"] == "hydrogen_export"][0])
 
     def distance_km(self, node_from: str, node_to: str) -> float:
         """Great-circle distance between two node coordinates."""
@@ -83,33 +95,50 @@ class ManualNodes(Dataset[pd.DataFrame]):
         return float(2 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(a)))
 
     def get_set_nodes(self, element: Element) -> Attribute:
+        # A node missing from the config's set_nodes would silently make its
+        # data apply to every node.
+        configured = list(element.config.system.set_nodes)
+        if sorted(configured) != sorted(self.nodes()):
+            raise ValueError(
+                f"set_nodes in the config {configured} must match nodes.csv {list(self.nodes())}")
         return element.set_nodes.set_data(
             df=self.data[["lon", "lat"]],
             source=SourceInformation(
-                description="Four Namibian regions (North, Central, Coast, South) and the "
-                            "neighbours Namibia trades with.",
+                description="Four Namibian regions (North, Central, Coast, South), Hyphen's "
+                            "hydrogen site near Luderitz, and the neighbours Namibia trades with.",
                 metadata=self.metadata,
             ),
         )
 
-    def get_new_technology_capacity_limit(
-        self, element: Element, hydrogen_only: bool = False, energy: bool = False,
-    ) -> Attribute:
-        """Capacity limit of a technology Namibia did not have in the reference
-        year: none in that year; unlimited later at every Namibian node, or only
-        at the hydrogen node; never at the neighbouring nodes."""
+    def new_technology_nodes(self, where: str) -> list[str]:
+        """Nodes where a new technology may be built: 'grid' (the domestic
+        regions), 'hydrogen' (Hyphen's site) or 'namibia' (both)."""
+        return {"grid": self.domestic_nodes(), "hydrogen": [self.hydrogen_node()],
+                "namibia": self.namibian_nodes()}[where]
+
+    def new_technology_limit_df(self, element: Element, nodes: list[str],
+                                energy: bool = False) -> pd.DataFrame:
         name = "capacity_limit_energy" if energy else "capacity_limit"
-        nodes = [self.hydrogen_node()] if hydrogen_only else self.domestic_nodes()
-        where = (f"only at {nodes[0]}, the node of Hyphen's hydrogen plant" if hydrogen_only
-                 else "at every Namibian node")
+        return capacity_limit_df(element, {}, expandable_nodes=nodes, name=name)
+
+    def get_new_technology_capacity_limit(
+        self, element: Element, where: str = "grid", energy: bool = False,
+        scenarios: list | None = None, extra_nodes: list[str] | None = None,
+    ) -> Attribute:
+        """Capacity limit of a technology new to Namibia: zero in the reference
+        year, unlimited later at the ``where`` nodes (see new_technology_nodes)
+        and ``extra_nodes``, zero at the neighbours."""
+        name = "capacity_limit_energy" if energy else "capacity_limit"
+        nodes = list(dict.fromkeys(self.new_technology_nodes(where) + list(extra_nodes or [])))
         return getattr(element, name).set_data(
             default_value=0.0,
             unit=f"{element.power_unit}*h" if energy else element.power_unit,
-            df=capacity_limit_df(element, {}, expandable_nodes=nodes, name=name),
+            df=self.new_technology_limit_df(element, nodes, energy),
+            scenarios=scenarios,
             source=AssumptionInformation(
                 description=(
                     "Assumption: not built in the reference year (the calibrated 2023 fleet); "
-                    f"unlimited in later years {where}; not allowed at the neighbouring nodes."
+                    f"unlimited in later years at {', '.join(nodes)}; zero elsewhere."
                 ),
                 metadata=self.metadata,
             ),

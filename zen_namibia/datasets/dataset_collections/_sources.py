@@ -5,8 +5,8 @@ from zen_creator.datasets.datasets.metadata import MetadataTree, SourceInformati
 
 
 def cite(collection: DatasetCollection, description: str, *keys: str) -> SourceInformation:
-    """Source information citing only the listed entries of a collection, so an
-    attribute's sources.md lists the sources it actually uses."""
+    """Source information citing only the listed datasets (all if none), so
+    sources.md lists only the sources used."""
     metadata: dict[str, MetadataTree] = {
         key: collection.data[key].metadata for key in (keys or collection.data)
     }

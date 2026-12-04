@@ -40,8 +40,7 @@ class CoalSteamTurbine(ConversionTechnology):
         return ZENNamibiaAssumptions(self.source_path).get_lifetime(self, "existing_plant_lifetime")
 
     def _set_conversion_factor(self) -> Attribute:
-        """NIRP full-load heat rate (about 22% efficiency); the lower efficiency
-        at minimum load is not represented."""
+        """NIRP full-load heat rate (about 22% efficiency)."""
         return NIRP2022(self.source_path).get_conversion_factor(self, "van_eck", "coal")
 
     # ---------- Optional methods for overriding default attributes ----------

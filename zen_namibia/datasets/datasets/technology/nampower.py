@@ -9,9 +9,9 @@ from zen_creator.datasets.datasets.metadata import SourceInformation
 
 from zen_namibia.datasets.datasets._item_table import read_item_table
 from zen_namibia.datasets.datasets.carrier.nampower import nampower_metadata
+from zen_namibia.utils import DATA_YEAR
 
-# Installed-capacity column of capacities.csv and plant key (plant_locations.csv)
-# of each existing NamPower plant, by element.
+# Per element: capacity column (capacities.csv) and plant key (plant_locations.csv).
 PLANT_COLUMNS = {
     "coal_steam_turbine": "van_eck_thermal_mw",
     "anixas_i": "anixas_i_mw",
@@ -47,7 +47,7 @@ class NamPowerCapacities(Dataset[dict[str, pd.DataFrame]]):
         }
 
     def capacities_in(self, year: int) -> pd.Series:
-        """Return the row of capacities.csv for one year."""
+        """Row of capacities.csv for a year."""
         data = self.data["capacities"]
         rows = data.loc[data.year == year]
         if rows.empty:
@@ -55,19 +55,19 @@ class NamPowerCapacities(Dataset[dict[str, pd.DataFrame]]):
         return rows.iloc[0]
 
     def capacity(self, column: str, year: int) -> float:
-        """Installed capacity in MW of one capacity column in a year."""
+        """MW of one capacity column in a year."""
         return float(self.capacities_in(year)[column])
 
     def plant_capacity(self, element: Element) -> float:
-        """Installed capacity of an existing plant in the reference year."""
-        return self.capacity(PLANT_COLUMNS[element.name], element.config.system.reference_year)
+        """Installed capacity of an existing plant in the data year."""
+        return self.capacity(PLANT_COLUMNS[element.name], DATA_YEAR)
 
     def performance(self, item: str) -> float:
         return float(self.data["performance"].loc[item, "value"])
 
     def get_max_load_van_eck(self, element: Element) -> Attribute:
-        """Limit Van Eck to its available capacity reported for the reference year."""
-        year = element.config.system.reference_year
+        """Van Eck's available share of nameplate in the data year."""
+        year = DATA_YEAR
         nameplate = self.capacity("van_eck_thermal_mw", year)
         available = self.capacity("van_eck_available_capacity_mw", year)
         if nameplate <= 0 or available < 0 or available > nameplate:

@@ -32,7 +32,7 @@ class IEAFutureOfHydrogen2019(ItemValues, Dataset[pd.DataFrame]):
         return read_item_table(self.path)
 
     def get_conversion_factor(self, element: Element) -> Attribute:
-        """Hydrogen out (LHV) per MWh of electricity in."""
+        """Hydrogen out (LHV) per MWh of electricity."""
         efficiency = self.value("electrolyser_efficiency")
         unit = f"{element.power_unit}h/{element.power_unit}h"
         return element.conversion_factor.set_data(

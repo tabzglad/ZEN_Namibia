@@ -10,13 +10,10 @@ STEPS_PER_YEAR = 8760
 
 
 class RenewablesNinja(Dataset[dict[str, pd.Series]]):
-    """Renewables.ninja hourly 2023 wind and solar profiles for Namibian sites.
-
-    The data maps each ``pv_<site>.csv`` and ``wind_<site>.csv`` file name to
-    its hourly output as a fraction of the simulated capacity. The same folder
-    holds the Renewables.ninja (MERRA-2) weather series near Ruacana, used for
-    hydro availability.
-    """
+    """Renewables.ninja hourly 2023 wind and solar output per site, as a
+    fraction of simulated capacity, keyed by file name (``pv_*.csv``,
+    ``wind_*.csv``). The folder also holds the MERRA-2 weather near Ruacana,
+    used for hydro availability."""
 
     name = "renewables_ninja"
 
@@ -48,7 +45,7 @@ class RenewablesNinja(Dataset[dict[str, pd.Series]]):
         return profiles
 
     def capacity_factor(self, profile_file: str) -> pd.Series:
-        """Return one site's hourly output as a fraction of its capacity."""
+        """One site's hourly output as a fraction of its capacity."""
         if profile_file not in self.data:
             raise FileNotFoundError(
                 f"Missing Renewables.ninja profile {profile_file} in {self.path}"
@@ -56,7 +53,7 @@ class RenewablesNinja(Dataset[dict[str, pd.Series]]):
         return self.data[profile_file]
 
     def hydro_precipitation(self) -> pd.DataFrame:
-        """Return hourly 2023 precipitation (mm/h) near Ruacana."""
+        """Hourly 2023 precipitation near Ruacana (mm/h)."""
         weather_path = self.path / "weather_ruacana_2023.csv"
         weather = pd.read_csv(weather_path, comment="#", parse_dates=["time"])
         required = {"time", "prectotland"}

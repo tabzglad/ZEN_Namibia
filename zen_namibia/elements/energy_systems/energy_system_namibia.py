@@ -15,11 +15,8 @@ from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 
 
 class EnergySystemNamibia(EnergySystem):
-    """Namibia with its South African, Zambian and Zimbabwean neighbours.
-
-    Namibia holds the demand and the domestic fleet; the neighbours only supply
-    imports and take exports at the boundary prices, via the cross-border lines.
-    """
+    """Namibia and its neighbours (South Africa, Zambia, Zimbabwe), which only
+    trade at boundary prices over the cross-border lines."""
 
     name: str = "energy_system_namibia"
 

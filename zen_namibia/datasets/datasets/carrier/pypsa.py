@@ -39,21 +39,12 @@ class PyPSA(Dataset[pd.DataFrame]):
         expected_time = pd.date_range(
             f"{self.profile_year}-01-01 00:00:00", periods=STEPS_PER_YEAR, freq="h"
         )
-        if len(hourly) != STEPS_PER_YEAR or not hourly["time"].equals(
-            pd.Series(expected_time)
-        ):
-            raise ValueError(
-                f"{self.profile_year} hourly demand must contain every hour from "
-                "Jan 1 00:00 through Dec 31 23:00 exactly once"
-            )
+        if len(hourly) != STEPS_PER_YEAR or not hourly["time"].equals(pd.Series(expected_time)):
+            raise ValueError(f"{self.path.name} needs every hour of {self.profile_year} once")
         if hourly["demand_mw"].isna().any() or not np.isfinite(hourly["demand_mw"]).all():
             raise ValueError(f"{self.path.name} contains missing or non-finite demand")
         if (hourly["demand_mw"] < 0).any():
-            raise ValueError("hourly demand values must be non-negative")
+            raise ValueError(f"{self.path.name} has negative demand")
         profile = hourly[["demand_mw"]].copy()
         profile.index = pd.RangeIndex(STEPS_PER_YEAR, name="time")
         return profile
-
-    def peak_hours(self, count: int) -> pd.Index:
-        """Return the time steps of the ``count`` highest-demand hours."""
-        return self.data["demand_mw"].nlargest(count).index

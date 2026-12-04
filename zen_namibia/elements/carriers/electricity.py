@@ -23,12 +23,12 @@ class Electricity(Carrier):
         super().__init__(model=model, power_unit=power_unit)
 
     def _set_demand(self) -> Attribute:
-        """Hourly electricity demand (PyPSA shape, NamPower totals, NIRP growth)."""
+        """PyPSA shape, NamPower totals, NIRP growth."""
         return ElectricityDemand(self.source_path).get_demand(self)
 
     def _set_price_shed_demand(self) -> Attribute:
-        """Unmet demand is allowed at the value of lost load, so shortages show
-        up in the results instead of making the model infeasible."""
+        """Unmet demand at the value of lost load, so shortages show instead of
+        infeasibility."""
         return ZENNamibiaAssumptions(self.source_path).get_attribute(
             self, "price_shed_demand", "value_of_lost_load", unit=f"Euro/({self.power_unit}*h)")
 
@@ -39,7 +39,7 @@ class Electricity(Carrier):
         return ElectricityTrade(self.source_path).get_availability_export(self)
 
     def _set_availability_export_yearly(self) -> Attribute:
-        """(The zen-creator default of 0 blocks all exports.)"""
+        """The zen-creator default of 0 would block exports."""
         return ElectricityTrade(self.source_path).get_availability_export_yearly(self)
 
     def _set_price_import(self) -> Attribute:

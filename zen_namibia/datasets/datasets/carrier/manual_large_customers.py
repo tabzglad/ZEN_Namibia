@@ -7,8 +7,8 @@ from zen_creator import Dataset, MetaData
 
 
 class ManualLargeCustomers(Dataset[pd.DataFrame]):
-    """Electricity use of NamPower's largest direct customers (mines), compiled
-    per customer from their own reports (see the source column)."""
+    """Electricity use of NamPower's largest direct customers (mines), from
+    their own reports (source column)."""
 
     name = "manual_large_customers"
 

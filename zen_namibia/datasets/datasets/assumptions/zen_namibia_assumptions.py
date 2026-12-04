@@ -10,11 +10,8 @@ from zen_namibia.datasets.datasets._item_table import ItemValues, read_item_tabl
 
 
 class ZENNamibiaAssumptions(ItemValues, Dataset[pd.DataFrame]):
-    """All modelling assumptions of ZEN Namibia that are not taken from a source.
-
-    Each value is in ``05-assumptions/zen_namibia_assumptions.csv`` with a
-    description of why it was chosen.
-    """
+    """ZEN Namibia's own modelling assumptions, each with its reason
+    (05-assumptions/zen_namibia_assumptions.csv)."""
 
     name = "zen_namibia_assumptions"
 
@@ -34,7 +31,7 @@ class ZENNamibiaAssumptions(ItemValues, Dataset[pd.DataFrame]):
         return read_item_table(self.path, note_column="description")
 
     def assumption(self, *items: str, description: str | None = None) -> AssumptionInformation:
-        """Describe one or more assumptions, for an attribute's sources."""
+        """Source entry describing one or more assumptions."""
         rows = [
             f"{item} = {self.data.loc[item, 'value']:g} {self.data.loc[item, 'unit']}: "
             f"{self.data.loc[item, 'description']}"
@@ -49,7 +46,7 @@ class ZENNamibiaAssumptions(ItemValues, Dataset[pd.DataFrame]):
     def get_attribute(
         self, element: Element, attribute: str, item: str, unit: str | None = None
     ) -> Attribute:
-        """Set an attribute to one assumed value."""
+        """Attribute set to one assumed value."""
         return getattr(element, attribute).set_data(
             default_value=self.value(item), unit=unit, source=self.assumption(item)
         )
@@ -57,4 +54,11 @@ class ZENNamibiaAssumptions(ItemValues, Dataset[pd.DataFrame]):
     def get_lifetime(self, element: Element, item: str) -> Attribute:
         return getattr(element, "lifetime").set_data(
             default_value=int(self.value(item)), unit="1", source=self.assumption(item)
+        )
+
+    def get_storage_efficiency(self, element: Element, attribute: str, item: str) -> Attribute:
+        """Half of the round-trip losses on charging, half on discharging."""
+        return getattr(element, attribute).set_data(
+            default_value=self.value(item) ** 0.5, unit="1",
+            source=self.assumption(item, description="Square root of the round-trip efficiency"),
         )

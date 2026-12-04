@@ -56,8 +56,8 @@ class HydrogenTechnologyCosts(DatasetCollection):
             usd_per_kg / self._assumed("hydrogen_lhv") * 1000.0)
 
     def compressor_capex_per_mw(self) -> float:
-        """Compressor cost per MW of hydrogen charging: EUR/kW of compressor
-        power times the compression energy per unit of hydrogen charged."""
+        """Compressor cost per MW of hydrogen charged: EUR/kW of compressor power x
+        compression energy share."""
         compression_share = 1.0 - self._assumed("hydrogen_storage_charge_efficiency")
         eur_per_kw = self.data["rozzi_hydrogen_storage"].value("hydrogen_storage_compressor_capex")
         return eur_per_kw * 1000.0 * compression_share
@@ -68,7 +68,7 @@ class HydrogenTechnologyCosts(DatasetCollection):
         return element.capex_specific_conversion.set_data(
             default_value=self.electrolyser_capex_per_mw(), unit=f"Euro/{element.power_unit}",
             source=cite(self, "IEA 2030 installed electrolyser cost per kW of electricity "
-                              "input; USD to euros at the 2023 ECB rate.",
+                              "input; 2023 ECB USD/EUR rate.",
                         "iea_global_hydrogen_review_2024", "monetary_conversion"))
 
     def get_electrolyser_opex_fixed(self, element: Element) -> Attribute:
@@ -76,26 +76,25 @@ class HydrogenTechnologyCosts(DatasetCollection):
         return element.opex_specific_fixed.set_data(
             default_value=share * self.electrolyser_capex_per_mw(),
             unit=f"Euro/{element.power_unit}",
-            source=cite(self, f"Fixed O&M of {share:.1%} of capex per year (IEA 2019) times "
-                              "the IEA 2024 capex.", "iea_future_of_hydrogen_2019",
+            source=cite(self, f"Fixed O&M {share:.1%} of capex per year (IEA 2019) x IEA 2024 "
+                              "capex.", "iea_future_of_hydrogen_2019",
                         "iea_global_hydrogen_review_2024", "monetary_conversion"))
 
     # ---------- hydrogen storage ----------
 
     def get_storage_capex_power(self, element: Element) -> Attribute:
-        """Without a power cost, the charge rating is free and its optimal size arbitrary."""
+        """Priced so the charge rating is not free (its size would be arbitrary)."""
         return element.capex_specific_storage.set_data(
             default_value=self.compressor_capex_per_mw(), unit=f"Euro/{element.power_unit}",
             source=cite(self, "Compressor capex per kW of electrical input (Rozzi et al. 2024) "
-                              "times the compression energy share of the hydrogen charged "
-                              "(1 - charge efficiency, assumption).",
+                              "x compression energy share (1 - charge efficiency, assumption).",
                         "rozzi_hydrogen_storage", "assumptions"))
 
     def get_storage_capex_energy(self, element: Element) -> Attribute:
         return element.capex_specific_storage_energy.set_data(
             default_value=self.storage_capex_per_mwh(), unit=f"Euro/({element.power_unit}*h)",
-            source=cite(self, "US DOE stationary tank capex target per kg divided by the lower "
-                              "heating value of hydrogen; USD to euros at the 2023 ECB rate.",
+            source=cite(self, "US DOE stationary tank capex target per kg / hydrogen LHV; 2023 "
+                              "ECB USD/EUR rate.",
                         "us_doe_hydrogen_storage", "assumptions", "monetary_conversion"))
 
     def get_storage_opex_fixed(self, element: Element) -> Attribute:
@@ -103,13 +102,13 @@ class HydrogenTechnologyCosts(DatasetCollection):
             default_value=self._assumed("hydrogen_storage_fixed_om_share")
             * self.compressor_capex_per_mw(),
             unit=f"Euro/{element.power_unit}",
-            source=cite(self, "Assumed fixed O&M share of capex per year times the compressor "
-                              "capex.", "assumptions", "rozzi_hydrogen_storage"))
+            source=cite(self, "Assumed fixed O&M share per year x compressor capex.",
+                        "assumptions", "rozzi_hydrogen_storage"))
 
     def get_storage_opex_fixed_energy(self, element: Element) -> Attribute:
         return element.opex_specific_fixed_energy.set_data(
             default_value=self._assumed("hydrogen_storage_fixed_om_share")
             * self.storage_capex_per_mwh(),
             unit=f"Euro/({element.power_unit}*h)",
-            source=cite(self, "Assumed fixed O&M share of capex per year times the tank capex.",
+            source=cite(self, "Assumed fixed O&M share per year x tank capex.",
                         "assumptions", "us_doe_hydrogen_storage", "monetary_conversion"))

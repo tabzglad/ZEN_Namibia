@@ -7,8 +7,8 @@ from zen_creator import Dataset, MetaData
 
 
 class ManualPlantLocations(Dataset[pd.DataFrame]):
-    """Node of each existing NamPower plant (the plant lists of renewable IPPs
-    and committed projects carry their own node column)."""
+    """Node of each existing NamPower plant (IPP and committed-project lists
+    carry their own node)."""
 
     name = "manual_plant_locations"
 

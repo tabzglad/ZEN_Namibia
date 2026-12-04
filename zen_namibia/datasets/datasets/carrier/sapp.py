@@ -21,10 +21,9 @@ TOU_COLUMNS = {
     "peak": "peak_usc_per_kwh",
 }
 
-# Time-of-use periods (assumption): SAPP reports DAM prices by off-peak,
-# standard and peak but does not define the hours, so Eskom's Megaflex
-# periods in force in 2023 are used. Hours are hour-beginning (7 = 07:00-08:00).
-# Every hour not listed is off-peak; Sundays and public holidays are all off-peak.
+# Time-of-use hours (assumption): SAPP gives DAM prices per period but not the
+# hours, so Eskom's 2023 Megaflex periods are used. Hour-beginning (7 = 07:00-08:00);
+# unlisted hours and Sundays are off-peak.
 HIGH_DEMAND_MONTHS = {6, 7, 8}  # June to August; low-demand season otherwise
 WEEKDAY_PEAK = {
     "low": {7, 8, 9, 18, 19},
@@ -38,10 +37,7 @@ SATURDAY_STANDARD = {7, 8, 9, 10, 11, 18, 19}
 
 
 def tou_periods(hours: pd.DatetimeIndex) -> np.ndarray:
-    """Eskom time-of-use period (off_peak, standard, peak) of each hour.
-
-    Public holidays are treated as normal days.
-    """
+    """Eskom time-of-use period of each hour; public holidays count as normal days."""
     periods = []
     for hour in hours:
         season = "high" if hour.month in HIGH_DEMAND_MONTHS else "low"
@@ -60,10 +56,8 @@ def tou_periods(hours: pd.DatetimeIndex) -> np.ndarray:
 
 
 class SAPPMarketPrices(Dataset[pd.DataFrame]):
-    """SAPP day-ahead market (DAM) monthly prices 2023 in USD: average and by time of use.
-
-    The time-of-use hours are Eskom's Megaflex periods (see tou_periods).
-    """
+    """SAPP day-ahead market (DAM) monthly prices 2023 (USc/kWh): average and per
+    time-of-use period (hours from tou_periods)."""
 
     name = "sapp_market_prices"
 
@@ -89,9 +83,8 @@ class SAPPMarketPrices(Dataset[pd.DataFrame]):
         data = pd.read_csv(self.path)
         missing = set(PRICE_COLUMNS).difference(data.columns)
         if missing:
-            raise ValueError(
-                "dam_prices_2023.csv is missing columns: " + ", ".join(sorted(missing))
-            )
+            raise ValueError("dam_prices_2023.csv is missing columns: "
+                             + ", ".join(sorted(missing)))
         data["month"] = pd.PeriodIndex(data["month"], freq="M")
         for column in PRICE_COLUMNS[1:]:
             data[column] = pd.to_numeric(data[column], errors="raise")
@@ -112,8 +105,7 @@ class SAPPMarketPrices(Dataset[pd.DataFrame]):
         return self._year(year)[column] * 10.0
 
     def hourly_from_monthly(self, year: int, monthly: dict[str, pd.Series]) -> np.ndarray:
-        """Spread monthly prices per time-of-use period over every hour of the
-        year (8760 values): each hour gets its month's price for its period."""
+        """8760 hourly prices: each hour gets its month's price for its period."""
         hours = pd.date_range(f"{year}-01-01", periods=STEPS_PER_YEAR, freq="h")
         months = hours.to_period("M")
         periods = tou_periods(hours)

@@ -14,8 +14,7 @@ from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
 
 
 class PowerLine(TransportTechnology):
-    """Power lines, one capacity per direction: SAPP cross-border lines and NamPower's
-    corridors between the Namibian nodes."""
+    """Cross-border lines and NamPower's corridors, one capacity per direction."""
 
     name: str = "power_line"
 
@@ -41,14 +40,18 @@ class PowerLine(TransportTechnology):
         return Interconnectors(self.source_path).get_capacity_limit(self)
 
     def _set_capacity_lower_limit(self) -> Attribute:
-        """Lines commissioned after 2023 (Auas-Gerus, second Auas-Kokerboom) must be built."""
+        """Lines commissioned after 2023 must be built."""
         return Interconnectors(self.source_path).get_capacity_lower_limit(self)
 
     def _set_opex_specific_variable(self) -> Attribute:
-        """Tiny wheeling cost so the solver does not route power in loops."""
+        """Tiny wheeling cost against loop flows."""
         return ZENNamibiaAssumptions(self.source_path).get_attribute(
             self, "opex_specific_variable", "power_line_wheeling_cost",
             unit=f"Euro/({self.power_unit}*h)")
+
+    def _set_capex_per_distance_transport(self) -> Attribute:
+        """Only the candidate link from Hyphen's site to the grid has a cost."""
+        return Interconnectors(self.source_path).get_capex_per_distance_transport(self)
 
     def _set_distance(self) -> Attribute:
         return Interconnectors(self.source_path).get_distance(self)

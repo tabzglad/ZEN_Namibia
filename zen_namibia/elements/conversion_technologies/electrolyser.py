@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 
 from zen_creator import Attribute, ConversionTechnology
 
+from zen_namibia.datasets.dataset_collections.hydrogen_demand import HydrogenDemand
 from zen_namibia.datasets.dataset_collections.hydrogen_technology_costs import (
     HydrogenTechnologyCosts,
 )
@@ -16,15 +17,11 @@ from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
 from zen_namibia.datasets.datasets.technology.iea_future_of_hydrogen import (
     IEAFutureOfHydrogen2019,
 )
-from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 
 
 class Electrolyser(ConversionTechnology):
-    """Grid-connected electrolysers in Namibia (Hyphen Phase 1 plans 1.5 GW).
-
-    Capacity is measured in MW of electricity input, so it can be compared
-    with Hyphen's electrolyser size. The size is optimized, not imposed.
-    """
+    """Electrolysers at Hyphen's site and the coast node; capacity in MW of
+    electricity input, sized by the model."""
 
     name: str = "electrolyser"
 
@@ -48,7 +45,7 @@ class Electrolyser(ConversionTechnology):
         return IEAFutureOfHydrogen2019(self.source_path).get_conversion_factor(self)
 
     def _set_capacity_limit(self) -> Attribute:
-        return ManualNodes(self.source_path).get_new_technology_capacity_limit(self, hydrogen_only=True)
+        return HydrogenDemand(self.source_path).get_technology_capacity_limit(self)
 
     def _set_capex_specific_conversion(self) -> Attribute:
         return HydrogenTechnologyCosts(self.source_path).get_electrolyser_capex(self)

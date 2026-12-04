@@ -127,8 +127,8 @@ class NamPowerCommittedProjects(Dataset[pd.DataFrame]):
                          for r in rows.itertuples())
 
     def get_capacity_lower_limit(self, element: Element, energy: bool = False) -> Attribute:
-        """Minimum capacity in later years: the committed projects online by then
-        at their nodes (for technologies with no capacity in the reference year)."""
+        """Committed projects online by each later year, at their nodes, as
+        minimum capacity (for technologies new after the reference year)."""
         name = "capacity_lower_limit_energy" if energy else "capacity_lower_limit"
         column = "energy_mwh" if energy else "capacity_mw"
         unit = f"{element.power_unit}*h" if energy else element.power_unit
@@ -157,3 +157,73 @@ class NamPowerCommittedProjects(Dataset[pd.DataFrame]):
                 metadata=self.metadata,
             ),
         )
+
+
+# Planned rows with wind and solar together, split by the solar share.
+WIND_AND_SOLAR = "photovoltaics and onshore_wind_turbine"
+
+
+class PlannedHydrogenProjects(Dataset[pd.DataFrame]):
+    """Wind and solar of the green hydrogen projects (planned_projects.csv):
+    the rows marked ``in_hydrogen_scenarios``, minimum capacities in the
+    hydrogen scenarios only."""
+
+    name = "planned_hydrogen_projects"
+
+    def _set_metadata(self) -> MetaData:
+        return MetaData(
+            name=self.name,
+            title="Renewables of Namibia's green hydrogen projects",
+            author=["GH2 Namibia", "Engineering News", "HopHydro", "Mining and Energy"],
+            publication=(
+                "Namibia Green Industries Reference Pipeline, November 2026; Engineering News "
+                "Hyphen update, Sep 2026; HopHydro project page (2023); Mining and Energy "
+                "(Zhero, Sep 2024)"
+            ),
+            publication_year=2026,
+            note="Project dates, sites and sizes compiled in planned_projects.csv",
+        )
+
+    def _set_path(self) -> Path:
+        return _folder(self.source_path) / "planned_projects.csv"
+
+    def _set_data(self) -> pd.DataFrame:
+        data = pd.read_csv(self.path)
+        required = {"project", "technology", "capacity_mw", "node", "expected_cod",
+                    "in_hydrogen_scenarios"}
+        missing = required.difference(data.columns)
+        if missing:
+            raise ValueError("planned_projects.csv is missing columns: " + ", ".join(sorted(missing)))
+        if not set(data["in_hydrogen_scenarios"]).issubset({"yes", "no"}):
+            raise ValueError("planned_projects.csv in_hydrogen_scenarios must be yes or no")
+        rows = data.loc[data["in_hydrogen_scenarios"] == "yes"].copy()
+        if rows[["capacity_mw", "node", "expected_cod"]].isna().any().any():
+            raise ValueError("planned_projects.csv: forced rows need capacity_mw, node and expected_cod")
+        rows["capacity_mw"] = pd.to_numeric(rows["capacity_mw"], errors="raise")
+        rows["expected_cod"] = pd.to_numeric(rows["expected_cod"], errors="raise")
+        return rows
+
+    def projects(self, technology: str) -> pd.DataFrame:
+        """Forced rows of a technology, including the wind-and-solar rows."""
+        return self.data.loc[self.data["technology"].isin([technology, WIND_AND_SOLAR])]
+
+    def planned_by(self, technology: str, year: int, node: str, solar_share: float) -> float:
+        """MW online by a year at a node; wind-and-solar rows split by the solar share."""
+        rows = self.projects(technology)
+        rows = rows.loc[(rows["expected_cod"] <= year) & (rows["node"] == node)]
+        share = {"photovoltaics": solar_share, "onshore_wind_turbine": 1.0 - solar_share}
+        factor = (rows["technology"] == WIND_AND_SOLAR).to_numpy(dtype=bool)
+        factor = [share.get(technology, 1.0) if mixed else 1.0 for mixed in factor]
+        return float(sum(float(mw) * f for mw, f in zip(rows["capacity_mw"], factor)))
+
+    def nodes(self, technology: str) -> list[str]:
+        return list(dict.fromkeys(self.projects(technology)["node"]))
+
+    def describe(self, technology: str, solar_share: float) -> str:
+        rows = self.projects(technology)
+        if rows.empty:
+            return "none"
+        share = solar_share if technology == "photovoltaics" else 1.0 - solar_share
+        return ", ".join(
+            f"{r.project} ({r.capacity_mw * (share if r.technology == WIND_AND_SOLAR else 1.0):g} MW "
+            f"at {r.node}, {r.expected_cod:.0f})" for r in rows.itertuples())

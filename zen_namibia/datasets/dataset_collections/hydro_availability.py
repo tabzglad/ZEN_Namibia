@@ -18,15 +18,13 @@ from zen_namibia.datasets.datasets.technology.renewables_ninja import (
     STEPS_PER_YEAR,
     RenewablesNinja,
 )
+from zen_namibia.utils import DATA_YEAR
 
 
 class HydroAvailability(DatasetCollection):
-    """Monthly availability of Ruacana from smoothed rainfall near the plant.
-
-    Rainfall is only a seasonal proxy for river flow. The profile is scaled
-    so its annual upper-bound energy equals NamPower's reported Ruacana
-    generation (FY2022/23, used as a calendar-2023 value).
-    """
+    """Monthly availability of Ruacana from smoothed rainfall near the plant
+    (a seasonal proxy for river flow), scaled so its annual upper bound equals
+    NamPower's Ruacana generation (FY2022/23, used for 2023)."""
 
     name = "hydro_availability"
 
@@ -49,12 +47,12 @@ class HydroAvailability(DatasetCollection):
         months = weather["time"].dt.month
 
         monthly_rainfall = rainfall.groupby(months).sum().reindex(range(1, 13), fill_value=0.0)
-        # A centred rolling mean represents runoff lag and basin storage.
+        # Centred rolling mean: runoff lag and basin storage.
         window = int(assumptions.value("hydro_runoff_window"))
         runoff_index = monthly_rainfall.rolling(window=window, center=True, min_periods=1).mean()
         if float(runoff_index.sum()) <= 0:
-            raise ValueError("Hydro weather contains no precipitation to form availability")
-        # Year-round base flow: the river carries upstream flow when local rainfall is zero.
+            raise ValueError("No precipitation in the hydro weather data")
+        # Base flow: upstream flow when local rainfall is zero.
         runoff_index = runoff_index + assumptions.value("hydro_base_flow_share") * float(
             monthly_rainfall.mean())
 
@@ -68,9 +66,8 @@ class HydroAvailability(DatasetCollection):
             return float((fractions * month_hours.to_numpy() * capacity_mw).sum() / 1000.0)
 
         if target_gwh > annual_energy(1e12):
-            raise ValueError(
-                f"Annual hydro energy exceeds the {capacity_mw:g} MW plant's physical limit")
-        # Bisection for the scale that gives the target annual energy.
+            raise ValueError(f"Hydro energy exceeds what {capacity_mw:g} MW can generate")
+        # Bisection for the scale that gives the target energy.
         low, high = 0.0, 1.0
         while annual_energy(high) < target_gwh:
             high *= 2.0
@@ -83,7 +80,7 @@ class HydroAvailability(DatasetCollection):
         return np.minimum(1.0, runoff_index.to_numpy() * high), months
 
     def get_max_load(self, element: Element) -> Attribute:
-        monthly, months = self.monthly_max_load(element.config.system.reference_year)
+        monthly, months = self.monthly_max_load(DATA_YEAR)
         profile = pd.DataFrame(
             {self.data["manual_plant_locations"].node("ruacana"): monthly[months.to_numpy() - 1]},
             index=pd.RangeIndex(STEPS_PER_YEAR, name="time"),
@@ -93,10 +90,9 @@ class HydroAvailability(DatasetCollection):
             default_value=1.0, unit="1", df=profile,
             source=cite(
                 self,
-                "Monthly availability from rainfall near Ruacana (Renewables.ninja MERRA-2), "
-                "smoothed with a centred rolling mean plus a base flow (assumptions), scaled so "
-                f"that the annual upper bound equals NamPower's Ruacana generation ({target:,.0f} "
-                "GWh, FY2022/23, used as a calendar-2023 value). Rainfall is only a seasonal "
-                "proxy for river flow.",
+                "Monthly availability from rainfall near Ruacana (Renewables.ninja MERRA-2; a "
+                "seasonal proxy for river flow), centred rolling mean plus a base flow "
+                "(assumptions), scaled so the annual upper bound equals NamPower's Ruacana "
+                f"generation ({target:,.0f} GWh, FY2022/23, used for 2023).",
             ),
         )

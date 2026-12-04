@@ -29,9 +29,8 @@ class NamPowerImportContracts(Dataset[pd.DataFrame]):
         required = {"supplier", "node", "contract_mw", "cap_in_model"}
         missing = required.difference(data.columns)
         if missing:
-            raise ValueError(
-                "import_contracts.csv is missing columns: " + ", ".join(sorted(missing))
-            )
+            raise ValueError("import_contracts.csv is missing columns: "
+                             + ", ".join(sorted(missing)))
         flags = data["cap_in_model"].str.strip().str.lower()
         if not flags.isin(["yes", "no"]).all():
             raise ValueError("import_contracts.csv cap_in_model must be yes or no")
@@ -43,6 +42,6 @@ class NamPowerImportContracts(Dataset[pd.DataFrame]):
         return data
 
     def import_caps_mw(self) -> pd.Series:
-        """Hourly import limit per node in MW from the capped contracts."""
+        """Hourly import limit per node (MW) from the capped contracts."""
         capped = self.data.loc[self.data["cap_in_model"]]
         return capped.groupby("node")["contract_mw"].sum()

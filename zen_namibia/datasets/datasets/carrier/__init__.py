@@ -1,4 +1,6 @@
 from .ecb_statistical_bulletin import ECBDistributionSales
+from .gh2_namibia import GH2NamibiaPipeline
+from .hyiron import HyIronOshivela
 from .hyphen import HyphenHydrogen
 from .insee import INSEEFuelPrices
 from .nampower import NamPowerDemand, NamPowerPrices, NamPowerTrade
@@ -8,11 +10,12 @@ from .nampower_import_contracts import NamPowerImportContracts
 from .nirp import NIRPDemandGrowth
 from .pypsa import PyPSA
 from .sapp import SAPPMarketPrices
-from .un_wpp import UNWorldPopulationProspects
 
 __all__ = [
     "ECBDistributionSales",
+    "GH2NamibiaPipeline",
     "ManualLargeCustomers",
+    "HyIronOshivela",
     "HyphenHydrogen",
     "INSEEFuelPrices",
     "NationalEnergyCompact",
@@ -23,5 +26,4 @@ __all__ = [
     "NIRPDemandGrowth",
     "PyPSA",
     "SAPPMarketPrices",
-    "UNWorldPopulationProspects",
 ]

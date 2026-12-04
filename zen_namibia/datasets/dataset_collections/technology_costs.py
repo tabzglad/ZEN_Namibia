@@ -37,15 +37,10 @@ FIXED_OM_SHARE = {
 
 
 class TechnologyCosts(DatasetCollection):
-    """Capex and O&M of the power plants and batteries, in 2023 euros.
-
-    - Capex: NamPower's own recent projects (N$).
-    - O&M of existing plants: NIRP 2022 (N$, 2020-2021 data), scaled to 2023
-      with the Namibian CPI.
-    - Fixed O&M of PV and wind: IRENA (USD), not scaled with CPI, because
-      these costs have fallen over time.
-    - Fixed O&M of biomass plants and batteries: assumed share of capex.
-    """
+    """Capex and O&M of power plants and batteries, in 2023 euros: capex from
+    NamPower projects; O&M of existing plants from the NIRP 2022, CPI-scaled;
+    PV and wind fixed O&M from IRENA (not CPI-scaled: these costs have fallen);
+    biomass and battery fixed O&M an assumed share of capex."""
 
     name = "technology_costs"
 
@@ -81,8 +76,8 @@ class TechnologyCosts(DatasetCollection):
 
     def _capex_source(self, technology: str, per: str):
         project = self.data["nampower_project_costs"].reference_project(technology)
-        return cite(self, f"Capex per {per} of {project}; N$ to euros at the 2023 "
-                          "Bank of Namibia rate.", "nampower_project_costs", "monetary_conversion")
+        return cite(self, f"Capex per {per} of {project}; 2023 Bank of Namibia N$/EUR rate.",
+                    "nampower_project_costs", "monetary_conversion")
 
     def get_capex_specific_conversion(self, element: Element) -> Attribute:
         return element.capex_specific_conversion.set_data(
@@ -101,21 +96,20 @@ class TechnologyCosts(DatasetCollection):
             plant = NIRP_PLANT[name]
             value = self._nirp_om(f"{plant}_fixed_om")
             source = cite(self, f"NIRP 2022 fixed O&M of {plant.replace('_', ' ').title()} "
-                                "(N$/kW/year, 2020-2021 data), scaled to 2023 with the Namibian "
-                                "CPI; N$ to euros at the 2023 Bank of Namibia rate.",
+                                "(N$/kW/year, 2020-2021 data), CPI-scaled to 2023; 2023 Bank of "
+                                "Namibia N$/EUR rate.",
                           "nirp_2022", "monetary_conversion")
         elif name in IRENA_FIXED_OM:
             key, item = IRENA_FIXED_OM[name]
             value = self._money.usd_to_euro(self.data[key].value(item) * 1000.0)
-            source = cite(self, "IRENA fixed O&M (USD/kW/year), not scaled with CPI because "
-                                "these costs have fallen over time; USD to euros at the 2023 ECB "
-                                "rate. Variable O&M is taken as zero.", key, "monetary_conversion")
+            source = cite(self, "IRENA fixed O&M (USD/kW/year), not CPI-scaled (these costs "
+                                "have fallen); 2023 ECB USD/EUR rate. Variable O&M zero.",
+                          key, "monetary_conversion")
         elif name in FIXED_OM_SHARE:
             item = FIXED_OM_SHARE[name]
             value = self.data["assumptions"].value(item) * self.capex_per_mw(name)
-            source = cite(self, "Assumed share of capex per year (see the assumptions file) "
-                                "times the capex.", "assumptions", "nampower_project_costs",
-                          "monetary_conversion")
+            source = cite(self, "Assumed share of capex per year (assumptions) x capex.",
+                          "assumptions", "nampower_project_costs", "monetary_conversion")
         else:
             raise KeyError(f"No fixed O&M for {name}")
         return element.opex_specific_fixed.set_data(
@@ -126,9 +120,8 @@ class TechnologyCosts(DatasetCollection):
         return element.opex_specific_fixed_energy.set_data(
             default_value=self.data["assumptions"].value(item) * self.capex_per_mwh(element.name),
             unit=f"Euro/({element.power_unit}*h)",
-            source=cite(self, "Assumed share of capex per year (see the assumptions file) "
-                              "times the capex per MWh.", "assumptions",
-                        "nampower_project_costs", "monetary_conversion"))
+            source=cite(self, "Assumed share of capex per year (assumptions) x capex per MWh.",
+                        "assumptions", "nampower_project_costs", "monetary_conversion"))
 
     def get_opex_specific_variable(self, element: Element) -> Attribute:
         plant = NIRP_PLANT[element.name]
@@ -136,6 +129,6 @@ class TechnologyCosts(DatasetCollection):
             default_value=self._nirp_om(f"{plant}_variable_om"),
             unit=f"Euro/({element.power_unit}*h)",
             source=cite(self, f"NIRP 2022 variable O&M of {plant.title()} (N$/kWh, 2020-2021 "
-                              "data, excluding fuel), scaled to 2023 with the Namibian CPI; N$ "
-                              "to euros at the 2023 Bank of Namibia rate.",
+                              "data, excl. fuel), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR "
+                              "rate.",
                         "nirp_2022", "monetary_conversion"))
