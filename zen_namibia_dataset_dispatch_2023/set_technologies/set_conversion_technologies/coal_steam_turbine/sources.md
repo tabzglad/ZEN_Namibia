@@ -22,7 +22,7 @@ capacity_limit
 --------------
 
 Step 1
-Capped at the installed capacity in every year (not expandable); zero at all other nodes.
+Installed capacity in every year (not expandable); zero at other nodes.
 
 **Citations**
 
@@ -43,7 +43,7 @@ opex_specific_variable
 ----------------------
 
 Step 1
-NIRP 2022 variable O&M of Van_Eck (N$/kWh, 2020-2021 data, excluding fuel), scaled to 2023 with the Namibian CPI; N$ to euros at the 2023 Bank of Namibia rate.
+NIRP 2022 variable O&M of Van_Eck (N$/kWh, 2020-2021 data, excl. fuel), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 
@@ -56,7 +56,7 @@ opex_specific_fixed
 -------------------
 
 Step 1
-NIRP 2022 fixed O&M of Van Eck (N$/kW/year, 2020-2021 data), scaled to 2023 with the Namibian CPI; N$ to euros at the 2023 Bank of Namibia rate.
+NIRP 2022 fixed O&M of Van Eck (N$/kW/year, 2020-2021 data), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

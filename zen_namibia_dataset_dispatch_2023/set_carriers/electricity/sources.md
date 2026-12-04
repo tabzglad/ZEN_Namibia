@@ -5,7 +5,7 @@ demand
 ------
 
 Step 1
-Hourly electricity demand profile for reference year 2023; PyPSA hourly shape calibrated to NamPower annual energy and peak for 2023, flat annual average otherwise. Later optimized years scale the profile with NamPower reported energy, then NIRP 2022 growth of 2.7% per year. Split over the Namibian nodes by their share of annual use: distributor sales (ECB 2022) plus the largest mines (NAM_NORTH 30.0%, NAM_CENTRAL 32.0%, NAM_COAST 29.6%, NAM_SOUTH 8.5%). Default scenario: access rate constant at 59.5% (2023). Access scenarios: access_80: access rate linear from 59.5% (2023) to 80% in 2040; demand scaled by access / 59.5%; access_90: access rate linear from 59.5% (2023) to 90% in 2040; demand scaled by access / 59.5%; access_100: access rate linear from 59.5% (2023) to 100% in 2040; demand scaled by access / 59.5% (Mission 300 national energy compact; UN WPP 2024).
+Hourly demand in 2023: PyPSA shape calibrated to NamPower's annual energy and peak (2023). Later years: NamPower reported energy, then NIRP 2022 growth of 2.7%/yr. Node shares of annual use, from ECB 2022 distributor sales plus the largest mines (NAM_NORTH 30.0%, NAM_CENTRAL 32.0%, NAM_COAST 29.6%, NAM_SOUTH 8.5%). constant_access: access rate constant at 59.5% (2023). Access scenarios: access_80pct_by_2040: access rate linear from 59.5% (2023) to 70% in 2030, 80% in 2040; demand scaled by access / 59.5%; universal_access_by_2040: access rate linear from 59.5% (2023) to 70% in 2030, 100% in 2040; demand scaled by access / 59.5% (Mission 300 national energy compact).
 
 **Citations**
 
@@ -19,14 +19,13 @@ Hourly electricity demand profile for reference year 2023; PyPSA hourly shape ca
   - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
 - **electricity_access**:
   - **national_energy_compact**: Ministry of Mines and Energy, Namibia (2025). Namibia National Energy Compact (Mission 300). Mission 300 Africa Energy Summit, Dar es Salaam (World Bank and African Development Bank). https://thedocs.worldbank.org/en/doc/8b7f99a2b9e318450063dc9d1009c669-0010012025/original/Namibia-National-Energy-Compact-Mission-300.pdf. Note: 2030 target confirmed by New Era (16 June 2025); 2040 deadline by The Brief (21 January 2025)
-  - **un_world_population_prospects**: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024. United Nations, DESA, Population Division. https://population.un.org/wpp/. Note: Namibia, total population on 1 July, estimates to 2023 and medium-variant projection after; values as republished by statisticstimes.com and worldometers.info
   - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 
 availability_import
 -------------------
 
 Step 1
-No imports at the Namibian nodes; hourly imports at the contract nodes capped at the contract size (ZESCO 180 MW, ZPC 80 MW); Eskom and SAPP market imports at South Africa limited only by the interconnector.
+No imports at the Namibian nodes (incl. Hyphen's site); contract nodes capped at the contract size (ZESCO 180 MW, ZPC 80 MW); South Africa limited only by the interconnector.
 
 **Citations**
 
@@ -47,7 +46,7 @@ availability_export_yearly
 --------------------------
 
 Step 1
-Exports at ZAF unbounded in 2023; in later years capped at NamPower's 2025 exports (539 GWh).
+Exports at ZAF unbounded in 2023 (calibration); in later years capped at NamPower's 2025 exports (539 GWh).
 
 **Citation**
 
@@ -57,7 +56,7 @@ price_import
 ------------
 
 Step 1
-ZAF (SAPP market and Eskom): SAPP day-ahead monthly price for each hour's time-of-use period (Eskom Megaflex hours), USD to euros at the ECB monthly rate. Other nodes (ZESCO and ZPC contracts): NamPower's average import price (contract prices are not published), N$ to euros at the 2023 Bank of Namibia rate.
+ZAF: SAPP day-ahead monthly price of each hour's time-of-use period (Eskom Megaflex hours), at the ECB monthly USD/EUR rate. Contract nodes (ZESCO, ZPC): NamPower's average import price (contract prices unpublished), at the 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 
@@ -72,7 +71,7 @@ price_export
 ------------
 
 Step 1
-Exports at ZAF earn the hourly SAPP price, capped at NamPower's average import price so that contract imports are not resold into SAPP.
+Exports at ZAF: hourly SAPP price, capped at NamPower's average import price so contract imports are not resold.
 
 **Citations**
 

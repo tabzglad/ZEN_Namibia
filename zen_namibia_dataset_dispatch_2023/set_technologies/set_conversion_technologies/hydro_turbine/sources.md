@@ -22,7 +22,7 @@ capacity_limit
 --------------
 
 Step 1
-Capped at the installed capacity in every year (not expandable); zero at all other nodes.
+Installed capacity in every year (not expandable); zero at other nodes.
 
 **Citations**
 
@@ -33,7 +33,7 @@ max_load
 --------
 
 Step 1
-Monthly availability from rainfall near Ruacana (Renewables.ninja MERRA-2), smoothed with a centred rolling mean plus a base flow (assumptions), scaled so that the annual upper bound equals NamPower's Ruacana generation (1,323 GWh, FY2022/23, used as a calendar-2023 value). Rainfall is only a seasonal proxy for river flow.
+Monthly availability from rainfall near Ruacana (Renewables.ninja MERRA-2; a seasonal proxy for river flow), centred rolling mean plus a base flow (assumptions), scaled so the annual upper bound equals NamPower's Ruacana generation (1,323 GWh, FY2022/23, used for 2023).
 
 **Citations**
 
@@ -46,7 +46,7 @@ opex_specific_fixed
 -------------------
 
 Step 1
-NIRP 2022 fixed O&M of Ruacana (N$/kW/year, 2020-2021 data), scaled to 2023 with the Namibian CPI; N$ to euros at the 2023 Bank of Namibia rate.
+NIRP 2022 fixed O&M of Ruacana (N$/kW/year, 2020-2021 data), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

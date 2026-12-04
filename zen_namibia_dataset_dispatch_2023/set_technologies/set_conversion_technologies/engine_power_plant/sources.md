@@ -15,7 +15,7 @@ capacity_limit
 --------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at every Namibian node; not allowed at the neighbouring nodes.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_NORTH, NAM_CENTRAL, NAM_COAST, NAM_SOUTH; zero elsewhere.
 
 capacity_lower_limit
 --------------------
@@ -31,7 +31,7 @@ opex_specific_variable
 ----------------------
 
 Step 1
-NIRP 2022 variable O&M of Anixas (N$/kWh, 2020-2021 data, excluding fuel), scaled to 2023 with the Namibian CPI; N$ to euros at the 2023 Bank of Namibia rate.
+NIRP 2022 variable O&M of Anixas (N$/kWh, 2020-2021 data, excl. fuel), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 
@@ -44,7 +44,7 @@ opex_specific_fixed
 -------------------
 
 Step 1
-NIRP 2022 fixed O&M of Anixas (N$/kW/year, 2020-2021 data), scaled to 2023 with the Namibian CPI; N$ to euros at the 2023 Bank of Namibia rate.
+NIRP 2022 fixed O&M of Anixas (N$/kW/year, 2020-2021 data), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 
@@ -57,7 +57,7 @@ capex_specific_conversion
 -------------------------
 
 Step 1
-Capex per MW of Anixas II dual-fuel engines, 54 MW, N$1.325 bn final cost; N$ to euros at the 2023 Bank of Namibia rate.
+Capex per MW of Anixas II dual-fuel engines, 54 MW, N$1.325 bn final cost; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

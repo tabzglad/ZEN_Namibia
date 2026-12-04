@@ -15,7 +15,7 @@ capacity_limit
 --------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at every Namibian node; not allowed at the neighbouring nodes.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_NORTH, NAM_CENTRAL, NAM_COAST, NAM_SOUTH; zero elsewhere.
 
 capacity_lower_limit
 --------------------
@@ -31,7 +31,7 @@ opex_specific_fixed
 -------------------
 
 Step 1
-Assumed share of capex per year (see the assumptions file) times the capex.
+Assumed share of capex per year (assumptions) x capex.
 
 **Citations**
 
@@ -45,7 +45,7 @@ capex_specific_conversion
 -------------------------
 
 Step 1
-Capex per MW of Otjikoto encroacher-bush biomass, 40 MW, N$2.641 bn; N$ to euros at the 2023 Bank of Namibia rate.
+Capex per MW of Otjikoto encroacher-bush biomass, 40 MW, N$2.641 bn; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

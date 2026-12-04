@@ -23,7 +23,7 @@ capacity_limit
 --------------
 
 Step 1
-Existing wind fleet per node in the reference year (calibrated 2023 run); unlimited in later years (assumption) at the nodes with an existing plant, and so an hourly profile: NAM_COAST, NAM_SOUTH; zero elsewhere.
+Existing wind fleet per node in 2023; unlimited in later years (assumption) at the nodes with a profile: NAM_COAST, NAM_SOUTH, NAM_HYPHEN; zero elsewhere.
 
 **Citations**
 
@@ -35,21 +35,21 @@ capacity_lower_limit
 --------------------
 
 Step 1
-Existing fleet per node plus committed projects online by each year: Diaz Wind (44 MW at NAM_SOUTH, 2026).
+Existing fleet per node plus committed projects online by each year: Diaz Wind (44 MW at NAM_SOUTH, 2026). With hydrogen (all but no_hydrogen) also the hydrogen projects' renewables: Hyphen Phase 1 renewables (1875 MW at NAM_HYPHEN, 2030) (Hyphen Phase 1 50% solar, assumption).
 
 **Citations**
 
 - **manual_renewable_plants**: ZEN Namibia (2026). Namibia wind and solar plants in operation in 2023. ZEN Namibia.. Note: 2023 operating-plant roster compiled from the project list; profile files are from Renewables.ninja
-- **renewables_ninja**: Pfenninger, S., Staffell, I. (2016). Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data. Energy. https://doi.org/10.1016/j.energy.2016.08.060
 - **nampower_capacities**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
 - **nampower_committed_projects**: NamPower, Electricity Control Board (2026). Namibia Power Plants 2023 & Expansion Pipeline. Project workbook compiled from NamPower Integrated Annual Reports 2022-2025 and the Electricity Control Board licence register.. Note: Commissioned after 2023 or under construction (expansion pipeline sheet)
-- **manual_plant_locations**: ZEN Namibia (2026). Location of NamPower's power stations. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/plant_locations.csv.
+- **planned_hydrogen_projects**: GH2 Namibia, Engineering News, HopHydro, Mining and Energy (2026). Renewables of Namibia's green hydrogen projects. Namibia Green Industries Reference Pipeline, November 2026; Engineering News Hyphen update, Sep 2026; HopHydro project page (2023); Mining and Energy (Zhero, Sep 2024).. Note: Project dates, sites and sizes compiled in planned_projects.csv
+- **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 
 max_load
 --------
 
 Step 1
-Hourly 2023 Renewables.ninja power profiles of the wind plants at each node, normalized by each profile's simulated capacity and weighted by installed capacity; at NAM_SOUTH scaled to a 34.8% annual capacity factor (NamPower P50 yield of the Rosh Pinah wind farm).
+Hourly 2023 Renewables.ninja profiles of the wind plants at each node, normalized by simulated capacity, weighted by installed capacity; at NAM_SOUTH scaled to a 34.8% annual capacity factor (NamPower P50 yield of the Rosh Pinah wind farm); NAM_HYPHEN uses the profile of NAM_SOUTH.
 
 **Citations**
 
@@ -57,12 +57,13 @@ Hourly 2023 Renewables.ninja power profiles of the wind plants at each node, nor
 - **renewables_ninja**: Pfenninger, S., Staffell, I. (2016). Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data. Energy. https://doi.org/10.1016/j.energy.2016.08.060
 - **nampower_capacities**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
 - **manual_plant_locations**: ZEN Namibia (2026). Location of NamPower's power stations. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/plant_locations.csv.
+- **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
 
 opex_specific_fixed
 -------------------
 
 Step 1
-IRENA fixed O&M (USD/kW/year), not scaled with CPI because these costs have fallen over time; USD to euros at the 2023 ECB rate. Variable O&M is taken as zero.
+IRENA fixed O&M (USD/kW/year), not CPI-scaled (these costs have fallen); 2023 ECB USD/EUR rate. Variable O&M zero.
 
 **Citations**
 
@@ -75,7 +76,7 @@ capex_specific_conversion
 -------------------------
 
 Step 1
-Capex per MW of Luderitz wind (Cerim, IPP), 50 MW, N$1.4 bn; N$ to euros at the 2023 Bank of Namibia rate.
+Capex per MW of Luderitz wind (Cerim, IPP), 50 MW, N$1.4 bn; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

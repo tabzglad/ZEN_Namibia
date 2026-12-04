@@ -11,7 +11,7 @@ price_import
 ------------
 
 Step 1
-Otjikoto wood-chip price per tonne divided by the wood-chip energy content; N$ to euros at the 2023 Bank of Namibia rate.
+Otjikoto wood-chip price per tonne / wood-chip energy content; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

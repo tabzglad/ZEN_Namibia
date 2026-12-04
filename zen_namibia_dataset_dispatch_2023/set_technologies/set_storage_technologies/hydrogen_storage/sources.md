@@ -11,13 +11,13 @@ capacity_limit
 --------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years only at NAM_SOUTH, the node of Hyphen's hydrogen plant; not allowed at the neighbouring nodes.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_HYPHEN, NAM_COAST; zero elsewhere.
 
 opex_specific_fixed
 -------------------
 
 Step 1
-Assumed fixed O&M share of capex per year times the compressor capex.
+Assumed fixed O&M share per year x compressor capex.
 
 **Citations**
 
@@ -34,7 +34,7 @@ capex_specific_storage
 ----------------------
 
 Step 1
-Compressor capex per kW of electrical input (Rozzi et al. 2024) times the compression energy share of the hydrogen charged (1 - charge efficiency, assumption).
+Compressor capex per kW of electrical input (Rozzi et al. 2024) x compression energy share (1 - charge efficiency, assumption).
 
 **Citations**
 
@@ -45,7 +45,7 @@ capex_specific_storage_energy
 -----------------------------
 
 Step 1
-US DOE stationary tank capex target per kg divided by the lower heating value of hydrogen; USD to euros at the 2023 ECB rate.
+US DOE stationary tank capex target per kg / hydrogen LHV; 2023 ECB USD/EUR rate.
 
 **Citations**
 
@@ -59,13 +59,13 @@ capacity_limit_energy
 ---------------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years only at NAM_SOUTH, the node of Hyphen's hydrogen plant; not allowed at the neighbouring nodes.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_HYPHEN, NAM_COAST; zero elsewhere.
 
 opex_specific_fixed_energy
 --------------------------
 
 Step 1
-Assumed fixed O&M share of capex per year times the tank capex.
+Assumed fixed O&M share per year x tank capex.
 
 **Citations**
 

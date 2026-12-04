@@ -11,13 +11,13 @@ capacity_limit
 --------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years only at NAM_SOUTH, the node of Hyphen's hydrogen plant; not allowed at the neighbouring nodes.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_HYPHEN, NAM_COAST; zero elsewhere.
 
 opex_specific_fixed
 -------------------
 
 Step 1
-Fixed O&M of 1.5% of capex per year (IEA 2019) times the IEA 2024 capex.
+Fixed O&M 1.5% of capex per year (IEA 2019) x IEA 2024 capex.
 
 **Citations**
 
@@ -31,7 +31,7 @@ capex_specific_conversion
 -------------------------
 
 Step 1
-IEA 2030 installed electrolyser cost per kW of electricity input; USD to euros at the 2023 ECB rate.
+IEA 2030 installed electrolyser cost per kW of electricity input; 2023 ECB USD/EUR rate.
 
 **Citations**
 

@@ -11,7 +11,7 @@ price_import
 ------------
 
 Step 1
-Van Eck coal price (NamPower, FY2022/23) per MWh of coal, using the coal energy content implied by the NIRP heat rate and coal use; N$ to euros at the 2023 Bank of Namibia rate.
+Van Eck coal price (NamPower, FY2022/23) per MWh of coal, energy content from the NIRP heat rate and coal use; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

@@ -11,7 +11,7 @@ price_import
 ------------
 
 Step 1
-Estimated 2023 delivered HFO price for Anixas: the NIRP 2020 delivered price minus the 2020 INSEE market price gives a delivery cost, which is scaled to 2023 with the Namibian CPI and added to the 2023 INSEE market price; N$ to euros at the Bank of Namibia rates.
+Estimated 2023 delivered HFO price for Anixas: 2023 INSEE market price plus the NIRP 2020 delivery cost (delivered minus 2020 INSEE price), CPI-scaled to 2023; Bank of Namibia N$/EUR rates.
 
 **Citations**
 

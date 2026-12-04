@@ -11,7 +11,7 @@ capacity_limit
 --------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at every Namibian node; not allowed at the neighbouring nodes.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_NORTH, NAM_CENTRAL, NAM_COAST, NAM_SOUTH, NAM_HYPHEN; zero elsewhere.
 
 capacity_lower_limit
 --------------------
@@ -39,7 +39,7 @@ capex_specific_storage_energy
 -----------------------------
 
 Step 1
-Capex per MWh of storage (whole project cost) of Omburu BESS, 51 MW / 51 MWh, N$500 m; whole cost put on storage energy (1-hour battery); N$ to euros at the 2023 Bank of Namibia rate.
+Capex per MWh of storage (whole project cost) of Omburu BESS, 51 MW / 51 MWh, N$500 m; whole cost put on storage energy (1-hour battery); 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 
@@ -52,7 +52,7 @@ capacity_limit_energy
 ---------------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at every Namibian node; not allowed at the neighbouring nodes.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_NORTH, NAM_CENTRAL, NAM_COAST, NAM_SOUTH, NAM_HYPHEN; zero elsewhere.
 
 capacity_lower_limit_energy
 ---------------------------
@@ -68,7 +68,7 @@ opex_specific_fixed_energy
 --------------------------
 
 Step 1
-Assumed share of capex per year (see the assumptions file) times the capex per MWh.
+Assumed share of capex per year (assumptions) x capex per MWh.
 
 **Citations**
 
