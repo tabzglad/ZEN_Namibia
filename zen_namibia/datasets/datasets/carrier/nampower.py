@@ -16,6 +16,7 @@ DEMAND_COLUMNS = [
     "average_demand_mw",
     "energy_consumption_gwh",
     "peak_demand_mw",
+    "sales_namibia_gwh",
 ]
 
 
@@ -115,7 +116,8 @@ class NamPowerDemand(Dataset[pd.DataFrame]):
         data["node"] = "NAM"
         data = data.rename(columns={"average_demand_mw": "demand_mw"})
         data["year"] = pd.to_numeric(data["year"], errors="raise").astype(int)
-        for column in ["demand_mw", "energy_consumption_gwh", "peak_demand_mw"]:
+        for column in ["demand_mw", "energy_consumption_gwh", "peak_demand_mw",
+                       "sales_namibia_gwh"]:
             data[column] = pd.to_numeric(data[column], errors="raise")
         if data.isna().any().any():
             raise ValueError("demand.csv contains blank values")
@@ -124,6 +126,11 @@ class NamPowerDemand(Dataset[pd.DataFrame]):
         if (data["demand_mw"] < 0).any():
             raise ValueError("demand_mw values must be non-negative")
         return data
+
+    def loss_factor(self, year: int) -> float:
+        """System demand / sales in Namibia: grosses sales up for network losses."""
+        row = self.demand_in(year)
+        return float(row["energy_consumption_gwh"]) / float(row["sales_namibia_gwh"])
 
     def demand_in(self, year: int) -> pd.Series:
         """Row of demand.csv for a year."""

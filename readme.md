@@ -3,10 +3,13 @@
 ZEN-garden model of the Namibian electricity system, built with zen-creator.
 Two runs, both on 2,000 representative hours:
 
-- **planning** (default): 2030 and 2040 with investment, for four named
-  scenarios: `constant_access_no_hydrogen`, `access_80pct_by_2040_no_hydrogen`,
-  `universal_access_by_2040_no_hydrogen` and `constant_access_islanded_hydrogen`
-  (`zen_namibia/scenarios.py`; see Scenarios in `data/raw_data/README.md`).
+- **planning** (default): 2030 and 2040 with investment, for five named
+  scenarios: four access levels without hydrogen
+  (`constant_access_no_hydrogen`, `access_80pct_by_2040_no_hydrogen`,
+  `access_90pct_by_2040_no_hydrogen`, `universal_access_by_2040_no_hydrogen`)
+  and one off-grid hydrogen target at constant access
+  (`constant_access_hydrogen_1mt_2030_5mt_2040`) (`zen_namibia/scenarios.py`; see Scenarios in
+  `data/raw_data/README.md`).
 - **calibration**: 2023 only, the existing fleet, dispatch only; to compare
   with NamPower's 2023 figures.
 
@@ -18,8 +21,8 @@ not costed year by year. Solving every year 2023–2040 needs about 20 million
 constraints per scenario (Euler, not a 16 GB PC).
 
 Nodes: Namibia in four grid regions (`NAM_NORTH`, `NAM_CENTRAL`, `NAM_COAST`,
-`NAM_SOUTH`) joined by NamPower's corridors, Hyphen's hydrogen site near
-Lüderitz (`NAM_HYPHEN`), and the neighbours South Africa (`ZAF`), Zambia
+`NAM_SOUTH`) joined by NamPower's corridors, two off-grid hydrogen sites
+(`NAM_HYPHEN` near Lüderitz, `NAM_WALVIS` at Walvis Bay), and the neighbours South Africa (`ZAF`), Zambia
 (`ZMB`) and Zimbabwe (`ZWE`, reached only through Zambia).
 
 ## Setup
@@ -73,17 +76,21 @@ Details and sources are in `data/raw_data/README.md`.
 
 - The 2023 fleet is existing capacity; committed projects and new lines are
   minimum capacities from their first year. Later years allow investment.
-- Demand: the 2023 hourly profile scaled by NamPower's energy up to 2025, then
-  NIRP 2022 growth (2.7%/yr), times the scenario's access factor; split over
-  the regions by their share of annual use (North 30%, Central 32%, Coast 30%,
-  South 8.5%), with the same hourly shape everywhere.
+- Demand: the 2023 hourly profile scaled to each year's total, which is
+  non-household demand (NamPower's energy up to 2025, then NIRP 2022 growth of
+  2.7%/yr) plus household demand of the access scenario (today's grid
+  households, plus new connections from the census and the UN population);
+  split over the regions by their share of annual use (North 30%, Central 32%,
+  Coast 30%, South 8.5%), with the same hourly shape everywhere.
 - New PV and wind only at nodes with an hourly profile; engines and biomass at
   any grid region; batteries at any Namibian node; electrolysers and hydrogen
-  storage at `NAM_HYPHEN` and `NAM_COAST`. `NAM_HYPHEN` has no electricity
-  demand, borrows the South's wind and solar profiles, and has no grid line
-  in the island setup that is run. In the hydrogen
-  scenarios the projects' planned renewables (`planned_projects.csv`) are
-  minimum capacities.
+  storage only at the hydrogen sites. These have no electricity demand and
+  no grid line; `NAM_HYPHEN` borrows the South's wind and solar profiles,
+  `NAM_WALVIS` the Coast's.
+- Hydrogen: flat demand of the national strategy's targets (1–2 Mt/yr in
+  2030, 5–10 Mt/yr in 2040; modelled: 1 Mt in 2030, 5 Mt in 2040), half at each site; a free virtual
+  `hydrogen_link` joins the sites, so the model chooses where to produce and
+  sizes each site's wind, solar, batteries, electrolysers and storage freely.
 - Corridors between regions carry circuits x an assumed capacity per voltage
   and are not expandable.
 - Trade: imports only at `ZAF`, `ZMB` and `ZWE`, exports only at `ZAF`, over

@@ -20,7 +20,7 @@ from zen_namibia.datasets.datasets.technology.iea_future_of_hydrogen import (
 
 
 class Electrolyser(ConversionTechnology):
-    """Electrolysers at Hyphen's site and the coast node; capacity in MW of
+    """Electrolysers at the off-grid hydrogen sites; capacity in MW of
     electricity input, sized by the model."""
 
     name: str = "electrolyser"

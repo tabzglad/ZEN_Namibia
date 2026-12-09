@@ -49,9 +49,5 @@ class PowerLine(TransportTechnology):
             self, "opex_specific_variable", "power_line_wheeling_cost",
             unit=f"Euro/({self.power_unit}*h)")
 
-    def _set_capex_per_distance_transport(self) -> Attribute:
-        """Only the candidate link from Hyphen's site to the grid has a cost."""
-        return Interconnectors(self.source_path).get_capex_per_distance_transport(self)
-
     def _set_distance(self) -> Attribute:
         return Interconnectors(self.source_path).get_distance(self)

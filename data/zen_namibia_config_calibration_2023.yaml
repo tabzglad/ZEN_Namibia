@@ -3,7 +3,7 @@ source_path: "./data/raw_data"
 
 # all settings in the system.yaml file with the exception of technology lists
 system:
-  # Namibia in four regions and Hyphen's hydrogen site (nodes.csv), plus the
+  # Namibia in four regions and two off-grid hydrogen sites (nodes.csv), plus the
   # neighbours it trades with. Must list exactly the nodes of nodes.csv.
   set_nodes:
     - NAM_NORTH
@@ -11,6 +11,7 @@ system:
     - NAM_COAST
     - NAM_SOUTH
     - NAM_HYPHEN
+    - NAM_WALVIS
     - ZAF
     - ZMB
     - ZWE
@@ -59,6 +60,7 @@ elements:
       - hydrogen_storage
     set_transport_technologies:
       - power_line
+      - hydrogen_link
 
 # settings that go into the energy_system folder
 energy_system:

@@ -14,11 +14,11 @@ ROLES = {"domestic", "hydrogen_export", "sapp_market", "contract"}
 
 
 class ManualNodes(Dataset[pd.DataFrame]):
-    """The model's nodes: four Namibian regions, Hyphen's hydrogen site and the
+    """The model's nodes: four Namibian regions, the off-grid hydrogen sites and the
     neighbours Namibia trades with.
 
-    Domestic nodes hold demand and plants; the hydrogen_export node is Hyphen's
-    site; neighbours only import and export. ``profiles_from`` names the node
+    Domestic nodes hold demand and plants; hydrogen_export nodes are the
+    off-grid hydrogen sites (no line to the grid); neighbours only import and export. ``profiles_from`` names the node
     whose wind and solar profiles a node without plants uses. Coordinates (a
     main town per region) give line distances only. "NA" is not used as a node
     name: pandas reads it as missing.
@@ -51,8 +51,8 @@ class ManualNodes(Dataset[pd.DataFrame]):
             raise ValueError(f"nodes.csv role must be one of {sorted(ROLES)}")
         if (data["role"] == "sapp_market").sum() != 1 or (data["role"] == "domestic").sum() < 1:
             raise ValueError("nodes.csv needs one sapp_market node and at least one domestic node")
-        if (data["role"] == "hydrogen_export").sum() != 1:
-            raise ValueError("nodes.csv needs exactly one hydrogen_export node")
+        if (data["role"] == "hydrogen_export").sum() < 1:
+            raise ValueError("nodes.csv needs at least one hydrogen_export node")
         sources = set(data["profiles_from"]) - {""}
         if not sources.issubset(data.loc[data["role"] == "domestic", "node"]):
             raise ValueError("nodes.csv profiles_from must name domestic nodes")
@@ -68,8 +68,8 @@ class ManualNodes(Dataset[pd.DataFrame]):
         return list(self.data.index[self.data["role"] == "domestic"])
 
     def namibian_nodes(self) -> list[str]:
-        """The grid regions plus Hyphen's hydrogen site."""
-        return self.domestic_nodes() + [self.hydrogen_node()]
+        """The grid regions plus the off-grid hydrogen sites."""
+        return self.domestic_nodes() + self.hydrogen_nodes()
 
     def profile_nodes(self) -> dict[str, str]:
         """Nodes without plants of their own -> node whose wind and solar profiles they use."""
@@ -80,9 +80,9 @@ class ManualNodes(Dataset[pd.DataFrame]):
         """Node where Namibia trades at the SAPP market price (SAPP market and Eskom)."""
         return str(self.data.index[self.data["role"] == "sapp_market"][0])
 
-    def hydrogen_node(self) -> str:
-        """Node of Hyphen's hydrogen plant and export port."""
-        return str(self.data.index[self.data["role"] == "hydrogen_export"][0])
+    def hydrogen_nodes(self) -> list[str]:
+        """The off-grid hydrogen sites (export ports), e.g. Luderitz and Walvis Bay."""
+        return list(self.data.index[self.data["role"] == "hydrogen_export"])
 
     def distance_km(self, node_from: str, node_to: str) -> float:
         """Great-circle distance between two node coordinates."""
@@ -104,16 +104,17 @@ class ManualNodes(Dataset[pd.DataFrame]):
         return element.set_nodes.set_data(
             df=self.data[["lon", "lat"]],
             source=SourceInformation(
-                description="Four Namibian regions (North, Central, Coast, South), Hyphen's "
-                            "hydrogen site near Luderitz, and the neighbours Namibia trades with.",
+                description="Four Namibian regions (North, Central, Coast, South), the "
+                            "off-grid hydrogen sites (near Luderitz and at Walvis Bay), and the "
+                            "neighbours Namibia trades with.",
                 metadata=self.metadata,
             ),
         )
 
     def new_technology_nodes(self, where: str) -> list[str]:
         """Nodes where a new technology may be built: 'grid' (the domestic
-        regions), 'hydrogen' (Hyphen's site) or 'namibia' (both)."""
-        return {"grid": self.domestic_nodes(), "hydrogen": [self.hydrogen_node()],
+        regions), 'hydrogen' (the off-grid hydrogen sites) or 'namibia' (both)."""
+        return {"grid": self.domestic_nodes(), "hydrogen": self.hydrogen_nodes(),
                 "namibia": self.namibian_nodes()}[where]
 
     def new_technology_limit_df(self, element: Element, nodes: list[str],

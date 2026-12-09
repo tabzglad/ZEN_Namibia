@@ -1,0 +1,6 @@
+item,value,unit,source
+target_2030_low,1,Mt/year,"Namibia Green Hydrogen and Derivatives Strategy (Nov 2022): 1-2 Mt/yr hydrogen equivalent by 2030, lower end"
+target_2030_high,2,Mt/year,"Namibia Green Hydrogen and Derivatives Strategy (Nov 2022): 1-2 Mt/yr hydrogen equivalent by 2030, upper end"
+target_2040_low,5,Mt/year,"Namibia Green Hydrogen and Derivatives Strategy (Nov 2022): 5-7 Mt/yr hydrogen equivalent by 2040, lower end"
+target_2040_high,7,Mt/year,"Namibia Green Hydrogen and Derivatives Strategy (Nov 2022): 5-7 Mt/yr hydrogen equivalent by 2040, upper end"
+target_2050_low,10,Mt/year,"Namibia Green Hydrogen and Derivatives Strategy (Nov 2022): 10-15 Mt/yr hydrogen equivalent by 2050 (10-12 Mt/yr in some summaries), lower end; used as a 2040 upper case"

@@ -37,6 +37,11 @@ class NationalEnergyCompact(ItemValues, Dataset[pd.DataFrame]):
         """Share of the population with electricity access in 2023."""
         return self.value("access_rate_2023")
 
+    def grid_access_rate(self) -> float:
+        """Share of households with a grid connection in 2023 (the rest of the
+        access rate is off-grid)."""
+        return self.value("grid_access_rate_2023")
+
     def access_target_2030(self) -> float:
         """Share of the population with electricity access targeted for 2030."""
         return self.value("access_target_2030")

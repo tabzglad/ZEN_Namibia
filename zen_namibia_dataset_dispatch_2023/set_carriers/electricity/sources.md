@@ -5,7 +5,7 @@ demand
 ------
 
 Step 1
-Hourly demand in 2023: PyPSA shape calibrated to NamPower's annual energy and peak (2023). Later years: NamPower reported energy, then NIRP 2022 growth of 2.7%/yr. Node shares of annual use, from ECB 2022 distributor sales plus the largest mines (NAM_NORTH 30.0%, NAM_CENTRAL 32.0%, NAM_COAST 29.6%, NAM_SOUTH 8.5%). constant_access: access rate constant at 59.5% (2023). Access scenarios: access_80pct_by_2040: access rate linear from 59.5% (2023) to 70% in 2030, 80% in 2040; demand scaled by access / 59.5%; universal_access_by_2040: access rate linear from 59.5% (2023) to 70% in 2030, 100% in 2040; demand scaled by access / 59.5% (Mission 300 national energy compact).
+Hourly demand in 2023: PyPSA shape calibrated to NamPower's annual energy and peak (2023). Later years: non-household demand (NamPower reported energy minus household demand) grows with the NIRP 2022 rate of 2.7%/yr after the last reported year; household demand follows the access scenario. Households: 756,339 (2023 census), growing with the UN WPP population. Existing grid households (46.9% of all): ECB household sales, 2,751 kWh each, +1%/yr. New connections: 80% on the grid, rising by 120 kWh/yr to 600 kWh/yr. Sales x NamPower's demand/sales ratio (1.149) for network losses. Node shares of annual use, from ECB 2022 distributor sales plus the largest mines (NAM_NORTH 30.0%, NAM_CENTRAL 32.0%, NAM_COAST 29.6%, NAM_SOUTH 8.5%). constant_access: access constant at 59.5% of households (2023). Access scenarios: access_80pct_by_2040: access linear from 59.5% (2023) to 70% in 2030, 80% in 2040; access_90pct_by_2040: access linear from 59.5% (2023) to 70% in 2030, 90% in 2040; universal_access_by_2040: access linear from 59.5% (2023) to 70% in 2030, 100% in 2040 (Mission 300 national energy compact).
 
 **Citations**
 
@@ -19,13 +19,16 @@ Hourly demand in 2023: PyPSA shape calibrated to NamPower's annual energy and pe
   - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
 - **electricity_access**:
   - **national_energy_compact**: Ministry of Mines and Energy, Namibia (2025). Namibia National Energy Compact (Mission 300). Mission 300 Africa Energy Summit, Dar es Salaam (World Bank and African Development Bank). https://thedocs.worldbank.org/en/doc/8b7f99a2b9e318450063dc9d1009c669-0010012025/original/Namibia-National-Energy-Compact-Mission-300.pdf. Note: 2030 target confirmed by New Era (16 June 2025); 2040 deadline by The Brief (21 January 2025)
+  - **un_world_population_prospects**: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024. United Nations, DESA, Population Division. https://population.un.org/wpp/. Note: Namibia, total population on 1 July, estimates to 2023 and medium-variant projection after; values as republished by statisticstimes.com and worldometers.info
+  - **ecb_domestic_consumption**: Electricity Control Board (2024). Electricity Supply Industry Statistical Bulletin 2022. Electricity Control Board, Namibia. https://www.ecb.org.na/wp-content/uploads/2024/02/ECB-Statistical-Bulletin-2022-draft-3.pdf. Note: Table 6 (domestic consumption) and Table 3 (domestic customers)
+  - **nampower_demand**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
   - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 
 availability_import
 -------------------
 
 Step 1
-No imports at the Namibian nodes (incl. Hyphen's site); contract nodes capped at the contract size (ZESCO 180 MW, ZPC 80 MW); South Africa limited only by the interconnector.
+No imports at the Namibian nodes (incl. the hydrogen sites); contract nodes capped at the contract size (ZESCO 180 MW, ZPC 80 MW); South Africa limited only by the interconnector.
 
 **Citations**
 

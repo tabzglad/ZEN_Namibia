@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from math import inf
 from pathlib import Path
 
 import numpy as np
@@ -11,28 +12,22 @@ from zen_namibia.datasets.dataset_collections._sources import cite
 from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
     ZENNamibiaAssumptions,
 )
-from zen_namibia.datasets.datasets.carrier.gh2_namibia import GH2NamibiaPipeline
-from zen_namibia.datasets.datasets.carrier.hyiron import HyIronOshivela
-from zen_namibia.datasets.datasets.carrier.hyphen import HyphenHydrogen
+from zen_namibia.datasets.datasets.carrier.namibia_hydrogen_strategy import (
+    NamibiaHydrogenStrategy,
+)
 from zen_namibia.datasets.datasets.carrier.pypsa import STEPS_PER_YEAR
 from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
-from zen_namibia.datasets.datasets.energy_system.manual_plant_locations import (
-    ManualPlantLocations,
-)
-from zen_namibia.scenarios import scenarios
-from zen_namibia.utils import model_years
+from zen_namibia.datasets.dataset_collections.interconnectors import Interconnectors
+from zen_namibia.scenarios import DEFAULT, HYDROGEN_NAMES, HYDROGEN_TARGETS, scenarios
+from zen_namibia.utils import investment_years, model_years
 
 
 class HydrogenDemand(DatasetCollection):
-    """Flat green hydrogen demand (MW, LHV) and where hydrogen technologies may
-    be built, per hydrogen scenario:
-
-    - export (all but no_hydrogen): Hyphen Phase 1 at its site, plus Zhero and
-      HopHydro at the coast (gh2_namibia), each from its first year;
-    - domestic (integrated_hydrogen only): HyIron's Oshivela plant near Arandis.
-
-    The coast projects are on the grid, so in islanded_hydrogen only Hyphen is off it.
-    """
+    """Flat green hydrogen demand (MW, LHV): the production target of the hydrogen
+    scenario (Namibia's hydrogen strategy), split equally over the off-grid
+    hydrogen sites. A free hydrogen link joins the sites, so the model chooses
+    where to produce: the target is national, wherever it is made. Electrolysers
+    and hydrogen storage may be built only at the sites."""
 
     name = "hydrogen_demand"
 
@@ -41,110 +36,97 @@ class HydrogenDemand(DatasetCollection):
 
     def _get_data(self) -> dict[str, Dataset | DatasetCollection]:
         return {
-            "hyphen": HyphenHydrogen(self.source_path),
-            "hyiron": HyIronOshivela(self.source_path),
-            "gh2_namibia_pipeline": GH2NamibiaPipeline(self.source_path),
+            "namibia_hydrogen_strategy": NamibiaHydrogenStrategy(self.source_path),
             "assumptions": ZENNamibiaAssumptions(self.source_path),
             "manual_nodes": ManualNodes(self.source_path),
-            "manual_plant_locations": ManualPlantLocations(self.source_path),
+            "interconnectors": Interconnectors(self.source_path),
         }
 
-    def first_year(self) -> int:
-        return self.data["hyphen"].first_year()
+    def sites(self) -> list[str]:
+        return self.data["manual_nodes"].hydrogen_nodes()
 
-    def _mw(self, tonnes: float) -> float:
+    def mw_per_mt(self) -> float:
+        """Flat demand (MW, LHV) of 1 Mt of hydrogen per year."""
         lhv = self.data["assumptions"].value("hydrogen_lhv")  # kWh/kg = MWh/t
-        return tonnes * lhv / 8760.0
+        return 1e6 * lhv / 8760.0
 
-    def demand_mw(self) -> float:
-        """Hyphen's flat hydrogen demand (MW, LHV)."""
-        return self._mw(self.data["hyphen"].demand_tonnes())
+    def target_mt(self, hydrogen: str, year: int) -> float:
+        """Production target (Mt/yr) of a hydrogen setup in a model year; zero
+        without hydrogen and before the strategy's first target year."""
+        targets = HYDROGEN_TARGETS.get(hydrogen, {})
+        if not targets or year < min(targets):
+            return 0.0
+        if year not in targets:
+            raise ValueError(f"No hydrogen target for {year} in setup '{hydrogen}'")
+        return self.data["namibia_hydrogen_strategy"].target_mt(targets[year])
 
-    def domestic_tonnes(self) -> float:
-        """HyIron's hydrogen use (t/yr): iron output x hydrogen per tonne of iron."""
-        per_tonne = self.data["assumptions"].value("hydrogen_per_tonne_iron")
-        return self.data["hyiron"].iron_tonnes() * per_tonne
-
-    def domestic_node(self) -> str:
-        return self.data["manual_plant_locations"].node("hyiron_oshivela")
-
-    def pipeline_nodes(self) -> list[str]:
-        """Nodes of the modelled pipeline projects (Zhero, HopHydro)."""
-        return list(dict.fromkeys(self.data["gh2_namibia_pipeline"].modelled()["node"]))
-
-    def _consumers(self, export: bool, domestic: bool) -> list[tuple[str, float, int]]:
-        """(node, MW, first year) of each hydrogen consumer."""
-        consumers = []
-        if export:
-            consumers.append((self.data["manual_nodes"].hydrogen_node(), self.demand_mw(),
-                              self.first_year()))
-            consumers += [(r.node, self._mw(r.tonnes), int(r.first_year))
-                          for r in self.data["gh2_namibia_pipeline"].modelled().itertuples()]
-        if domestic:
-            consumers.append((self.domestic_node(), self._mw(self.domestic_tonnes()),
-                              self.data["hyiron"].first_year()))
-        return consumers
-
-    def _demand(self, years: list[int], export: bool, domestic: bool
-                ) -> tuple[pd.DataFrame, pd.DataFrame]:
-        """Hourly demand per node and the share of it online in each year."""
-        consumers = self._consumers(export, domestic)
-        total: dict[str, float] = {}
-        for node, mw, _ in consumers:
-            total[node] = total.get(node, 0.0) + mw
-        hourly = pd.DataFrame({n: np.full(STEPS_PER_YEAR, mw) for n, mw in total.items()},
-                              index=pd.RangeIndex(STEPS_PER_YEAR, name="time"))
-        yearly = pd.DataFrame(
-            {n: [sum(mw for c, mw, first in consumers if c == n and year >= first) / total[n]
-                 for year in years] for n in total},
-            index=pd.Index(years, name="year"))
-        return hourly, yearly
+    def _yearly(self, element: Element, hydrogen: str) -> pd.DataFrame:
+        """Demand of each model year as a multiple of 1 Mt/yr (at every site)."""
+        years = model_years(element)
+        target = [self.target_mt(hydrogen, year) for year in years]
+        return pd.DataFrame({site: target for site in self.sites()},
+                            index=pd.Index(years, name="year"))
 
     def get_demand(self, element: Element) -> Attribute:
-        years = model_years(element)
-        hyphen = self.data["hyphen"]
-        export_node = self.data["manual_nodes"].hydrogen_node()
-        df, yearly = self._demand(years, export=True, domestic=False)
-        no_hydrogen = yearly * 0.0
-        integrated_df, integrated_yearly = self._demand(years, export=True, domestic=True)
-        variations = (
-            [Scenario(name, yearly_variations_df=no_hydrogen)
-             for name, _, _ in scenarios(element, hydrogen="none")]
-            + [Scenario(name, df=integrated_df, yearly_variations_df=integrated_yearly)
-               for name, _, _ in scenarios(element, hydrogen="integrated")]
-        )
-        domestic_node = self.domestic_node()
-        hyiron = self.data["hyiron"]
-        projects = "; ".join(f"{name} {r.tonnes:,.0f} t/yr at {r.node} from {r.first_year}"
-                             for name, r in self.data["gh2_namibia_pipeline"].modelled().iterrows())
+        sites = self.sites()
+        share = self.mw_per_mt() / len(sites)
+        hourly = pd.DataFrame({site: np.full(STEPS_PER_YEAR, share) for site in sites},
+                              index=pd.RangeIndex(STEPS_PER_YEAR, name="time"))
+        # The base model is DEFAULT's setup; every selected scenario is listed
+        # (the base one with identical data) so all run under their names.
+        variations = [Scenario(name, yearly_variations_df=self._yearly(element, hydrogen))
+                      for name, _, hydrogen in scenarios(element)]
+        strategy = self.data["namibia_hydrogen_strategy"]
+        setups = "; ".join(
+            f"{HYDROGEN_NAMES[h]}: " + ", ".join(
+                f"{strategy.target_mt(item):g} Mt in {year}" for year, item in targets.items())
+            for h, targets in HYDROGEN_TARGETS.items())
         return element.demand.set_data(
             default_value=0.0,
             unit=element.power_unit,
-            df=df,
-            yearly_variations_df=yearly,
+            df=hourly,
+            yearly_variations_df=self._yearly(element, DEFAULT[1]),
             scenarios=variations,
             source=cite(
                 self,
-                f"Hyphen Phase 1 output ({hyphen.demand_tonnes():,.0f} t/yr) x LHV, flat at "
-                f"{export_node} from {self.first_year()}; plus the dated pipeline projects "
-                f"({projects}). no_hydrogen: no hydrogen demand. "
-                f"integrated_hydrogen: also HyIron's Oshivela green iron plant at "
-                f"{domestic_node}, {hyiron.iron_tonnes():,.0f} t iron/yr x "
-                f"{self.data['assumptions'].value('hydrogen_per_tonne_iron')} t H2/t = "
-                f"{self.domestic_tonnes():,.0f} t H2/yr, from {hyiron.first_year()}.",
+                f"Flat demand: production target of Namibia's green hydrogen strategy x LHV "
+                f"({self.mw_per_mt():,.0f} MW per Mt/yr), split equally over the off-grid "
+                f"hydrogen sites {', '.join(sites)}, which a free hydrogen link joins (the model "
+                f"chooses where to produce). {setups}; no_hydrogen: none.",
             ),
         )
 
     def get_technology_capacity_limit(self, element: Element, energy: bool = False) -> Attribute:
-        """Electrolysers and hydrogen storage at Hyphen's site and the pipeline
-        nodes; in integrated_hydrogen also at HyIron's node."""
+        """Electrolysers and hydrogen storage only at the hydrogen site."""
+        return self.data["manual_nodes"].get_new_technology_capacity_limit(
+            element, where="hydrogen", energy=energy)
+
+    # ---------- hydrogen link between the sites ----------
+
+    def get_link_capacity_limit(self, element: Element) -> Attribute:
+        """Unlimited between the hydrogen sites in the investment years."""
+        edges = self.data["interconnectors"].hydrogen_edges()
+        later = set(investment_years(element))
+        rows = {(edge, year): (inf if year in later else 0.0)
+                for edge in edges for year in model_years(element)}
+        df = pd.DataFrame({"capacity_limit": list(rows.values())},
+                          index=pd.MultiIndex.from_tuples(list(rows), names=["edge", "year"]))
+        return element.capacity_limit.set_data(
+            default_value=0.0, unit=element.power_unit, df=df,
+            source=cite(self, "Assumption: a virtual, free link between the off-grid hydrogen "
+                              "sites, unlimited from the first investment year, so the national "
+                              "target can be produced at either site (no cost of shipping or "
+                              "piping hydrogen between them).", "manual_nodes"),
+        )
+
+    def get_link_distance(self, element: Element) -> Attribute:
+        """Great-circle distance between the sites (informative only)."""
+        edges = self.data["interconnectors"].hydrogen_edges()
         nodes = self.data["manual_nodes"]
-        export_nodes = list(dict.fromkeys(nodes.new_technology_nodes("hydrogen")
-                                          + self.pipeline_nodes()))
-        integrated_nodes = list(dict.fromkeys(export_nodes + [self.domestic_node()]))
-        integrated = nodes.new_technology_limit_df(element, integrated_nodes, energy)
-        return nodes.get_new_technology_capacity_limit(
-            element, where="hydrogen", energy=energy, extra_nodes=self.pipeline_nodes(),
-            scenarios=[Scenario(name, df=integrated)
-                       for name, _, _ in scenarios(element, hydrogen="integrated")],
+        return element.distance.set_data(
+            default_value=0.0, unit="km",
+            df=pd.DataFrame({"distance": [nodes.distance_km(*e.split("-")) for e in edges]},
+                            index=edges),
+            source=cite(self, "Great-circle distance between the hydrogen sites (informative "
+                              "only: no losses or costs).", "manual_nodes"),
         )

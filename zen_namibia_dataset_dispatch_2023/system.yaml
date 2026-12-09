@@ -4,6 +4,7 @@ set_nodes:
 - NAM_COAST
 - NAM_SOUTH
 - NAM_HYPHEN
+- NAM_WALVIS
 - ZAF
 - ZMB
 - ZWE
@@ -30,3 +31,4 @@ set_storage_technologies:
 - hydrogen_storage
 set_transport_technologies:
 - power_line
+- hydrogen_link

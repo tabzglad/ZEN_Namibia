@@ -47,7 +47,7 @@ class Battery(StorageTechnology):
         return NamPowerCommittedProjects(self.source_path).get_energy_to_power_ratio(self, "max")
 
     def _set_capacity_limit(self) -> Attribute:
-        """At the grid regions and at Hyphen's site."""
+        """At the grid regions and at the hydrogen sites."""
         return ManualNodes(self.source_path).get_new_technology_capacity_limit(self, where="namibia")
 
     def _set_capacity_limit_energy(self) -> Attribute:

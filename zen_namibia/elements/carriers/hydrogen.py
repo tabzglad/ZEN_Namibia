@@ -12,7 +12,7 @@ from zen_namibia.datasets.dataset_collections.hydrogen_demand import HydrogenDem
 
 class Hydrogen(Carrier):
     """Green hydrogen (MW, lower heating value): flat demand of the hydrogen
-    projects; not importable, so it comes from Namibian electrolysers."""
+    strategy targets at the off-grid sites; not importable."""
 
     name: str = "hydrogen"
 

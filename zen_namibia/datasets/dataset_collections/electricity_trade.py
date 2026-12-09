@@ -97,7 +97,7 @@ class ElectricityTrade(DatasetCollection):
         return self._hourly(
             element.availability_import, inf, element.power_unit,
             {**{node: 0.0 for node in domestic}, **caps},
-            cite(self, "No imports at the Namibian nodes (incl. Hyphen's site); contract nodes "
+            cite(self, "No imports at the Namibian nodes (incl. the hydrogen sites); contract nodes "
                        "capped at the contract size (ZESCO 180 MW, ZPC 80 MW); South Africa "
                        "limited only by the interconnector.",
                  "nampower_import_contracts", "manual_nodes"),

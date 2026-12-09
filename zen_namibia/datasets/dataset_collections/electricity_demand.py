@@ -20,7 +20,8 @@ from zen_namibia.utils import DATA_YEAR, model_years
 
 class ElectricityDemand(DatasetCollection):
     """Hourly demand: the PyPSA shape scaled to NamPower's annual energy and
-    peak. Later years scale it by NamPower's reported energy, then NIRP growth."""
+    peak. Later years scale it by non-household demand (NamPower, then NIRP
+    growth) plus the access scenario's household demand (ElectricityAccess)."""
 
     name = "electricity_demand"
 
@@ -36,26 +37,26 @@ class ElectricityDemand(DatasetCollection):
             "electricity_access": ElectricityAccess(self.source_path),
         }
 
-    def energy_gwh(self, year: int) -> float:
-        """Annual demand (GWh): NamPower if reported, else NIRP growth from the last year."""
+    def energy_gwh(self, year: int, access: str = "const") -> float:
+        """Annual demand (GWh) = non-household + household demand. Non-household:
+        NamPower's reported energy minus constant-access household demand, then NIRP
+        growth after the last reported year. Household: ElectricityAccess."""
         reported = self.data["nampower_demand"].data.set_index("year")[
             "energy_consumption_gwh"
         ]
-        if year in reported.index:
-            return float(reported[year])
         if year < reported.index.min():
             raise ValueError(f"No demand data or projection before {reported.index.min()}")
-        last = int(reported.index.max())
+        households = self.data["electricity_access"].household_gwh
+        last = min(year, int(reported.index.max()))
         rate = self.data["nirp_growth"].annual_growth_rate()
-        return float(reported[last]) * (1.0 + rate) ** (year - last)
+        other = (float(reported[last]) - households(last, "const")) * (1.0 + rate) ** (year - last)
+        return other + households(year, access)
 
     def yearly_variation(self, element: Element, access: str = "const") -> pd.DataFrame:
         """Demand of each model year relative to the data year, for an access scenario."""
         years = model_years(element)
         base = self.energy_gwh(DATA_YEAR)
-        access_data = self.data["electricity_access"]
-        factors = [self.energy_gwh(year) / base * access_data.demand_factor(year, access)
-                   for year in years]
+        factors = [self.energy_gwh(year, access) / base for year in years]
         return pd.DataFrame(
             {node: factors for node in self.data["regional_shares"].shares().index},
             index=pd.Index(years, name="year"),
@@ -116,14 +117,18 @@ class ElectricityDemand(DatasetCollection):
             source=SourceInformation(
                 description=(
                     f"Hourly demand in {DATA_YEAR}: PyPSA shape calibrated to NamPower's "
-                    f"annual energy and peak ({profile_year}). Later years: NamPower reported "
-                    f"energy, then NIRP 2022 growth of {rate:.1%}/yr. Node shares of annual "
-                    "use, from ECB 2022 distributor sales plus the largest mines ("
+                    f"annual energy and peak ({profile_year}). Later years: non-household "
+                    f"demand (NamPower reported energy minus household demand) grows with the "
+                    f"NIRP 2022 rate of {rate:.1%}/yr after the last reported year; household "
+                    "demand follows the access scenario. " + access_data.describe_households()
+                    + " Node shares of annual use, from ECB 2022 distributor sales plus the "
+                    "largest mines ("
                     + ", ".join(f"{n} {v:.1%}" for n, v in
                                 self.data["regional_shares"].shares().items()) + "). "
                     "constant_access: " + access_data.describe("const")
                     + ". Access scenarios: " + "; ".join(
-                        f"{ACCESS_NAMES[a]}: " + access_data.describe(a) for a in ("80", "100"))
+                        f"{ACCESS_NAMES[a]}: " + access_data.describe(a)
+                        for a in ("80", "90", "100"))
                     + " (Mission 300 national energy compact)."
                 ),
                 metadata=self.metadata,

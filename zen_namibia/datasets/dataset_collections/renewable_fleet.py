@@ -5,12 +5,8 @@ from typing import Any
 
 import pandas as pd
 from zen_creator import Attribute, Dataset, DatasetCollection, Element
-from zen_creator.utils.scenario import Scenario
 
 from zen_namibia.datasets.dataset_collections._sources import cite
-from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
-    ZENNamibiaAssumptions,
-)
 from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 from zen_namibia.datasets.datasets.energy_system.manual_plant_locations import (
     ManualPlantLocations,
@@ -21,13 +17,11 @@ from zen_namibia.datasets.datasets.technology.manual_renewable_plants import (
 from zen_namibia.datasets.datasets.technology.nampower import NamPowerCapacities
 from zen_namibia.datasets.datasets.technology.nampower_projects import (
     NamPowerCommittedProjects,
-    PlannedHydrogenProjects,
 )
 from zen_namibia.datasets.datasets.technology.renewables_ninja import (
     STEPS_PER_YEAR,
     RenewablesNinja,
 )
-from zen_namibia.scenarios import scenarios
 from zen_namibia.utils import (
     DATA_YEAR,
     capacity_existing_df,
@@ -42,8 +36,8 @@ TECHNOLOGY = {"photovoltaics": "solar", "onshore_wind_turbine": "wind"}
 class RenewableFleet(DatasetCollection):
     """Wind and solar per node: existing plants (renewable_plants.csv plus
     NamPower's Omburu PV unit) with capacity-weighted Renewables.ninja profiles,
-    committed and planned projects, and unlimited new capacity after 2023 at
-    nodes with a profile. Nodes without plants (Hyphen's site) borrow the
+    committed projects, and unlimited new capacity after 2023 at
+    nodes with a profile. Nodes without plants (the hydrogen sites) borrow the
     profile of the node in nodes.csv (profiles_from)."""
 
     name = "renewable_fleet"
@@ -62,8 +56,6 @@ class RenewableFleet(DatasetCollection):
             "renewables_ninja": RenewablesNinja(self.source_path),
             "nampower_capacities": NamPowerCapacities(self.source_path),
             "nampower_committed_projects": NamPowerCommittedProjects(self.source_path),
-            "planned_hydrogen_projects": PlannedHydrogenProjects(self.source_path),
-            "assumptions": ZENNamibiaAssumptions(self.source_path),
             "manual_plant_locations": ManualPlantLocations(self.source_path),
             "manual_nodes": ManualNodes(self.source_path),
         }
@@ -150,13 +142,10 @@ class RenewableFleet(DatasetCollection):
         )
 
     def get_capacity_lower_limit(self, element: Element) -> Attribute:
-        """Existing fleet plus committed projects online by each year; with
-        hydrogen (all but no_hydrogen) also the hydrogen projects' renewables."""
+        """Existing fleet plus committed projects online by each year."""
         _, existing = self._existing(element)
         projects = self.data["nampower_committed_projects"]
-        planned = self.data["planned_hydrogen_projects"]
-        share = self.data["assumptions"].value("hyphen_phase1_solar_share")
-        nodes = list(dict.fromkeys(projects.nodes(element.name) + planned.nodes(element.name)))
+        nodes = projects.nodes(element.name)
         outside = set(nodes).difference(self.expandable_nodes(element))
         if outside:
             raise ValueError(f"{element.name} projects at nodes without a profile: {outside}")
@@ -164,23 +153,13 @@ class RenewableFleet(DatasetCollection):
         def committed(node: str, year: int) -> float:
             return projects.committed_by(element.name, year, node=node)
 
-        def with_hydrogen(node: str, year: int) -> float:
-            return committed(node, year) + planned.planned_by(element.name, year, node, share)
-
-        without = capacity_lower_limit_df(element, existing, committed, nodes)
         return element.capacity_lower_limit.set_data(
             default_value=0.0, unit=element.power_unit,
-            df=capacity_lower_limit_df(element, existing, with_hydrogen, nodes),
-            scenarios=[Scenario(name, df=without)
-                       for name, _, _ in scenarios(element, hydrogen="none")],
+            df=capacity_lower_limit_df(element, existing, committed, nodes),
             source=cite(self, "Existing fleet per node plus committed projects online by each "
-                              f"year: {projects.describe(element.name)}. With hydrogen (all but "
-                              "no_hydrogen) also the hydrogen projects' renewables: "
-                              f"{planned.describe(element.name, share)} (Hyphen Phase 1 "
-                              f"{share:.0%} solar, assumption).",
+                              f"year: {projects.describe(element.name)}.",
                         "manual_renewable_plants", "nampower_capacities",
-                        "nampower_committed_projects", "planned_hydrogen_projects",
-                        "assumptions"),
+                        "nampower_committed_projects"),
         )
 
     def get_max_load(self, element: Element) -> Attribute:

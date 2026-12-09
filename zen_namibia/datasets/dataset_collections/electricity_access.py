@@ -7,21 +7,28 @@ from zen_creator import Dataset, DatasetCollection
 from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
     ZENNamibiaAssumptions,
 )
+from zen_namibia.datasets.datasets.carrier.ecb_statistical_bulletin import (
+    ECBDomesticConsumption,
+)
 from zen_namibia.datasets.datasets.carrier.mission_300 import NationalEnergyCompact
+from zen_namibia.datasets.datasets.carrier.nampower import NamPowerDemand
+from zen_namibia.datasets.datasets.carrier.un_wpp import UNWorldPopulationProspects
 
 # Assumption item of each scenario's 2040 access rate ("100": universal, "const": 2023 rate).
-TARGET_ITEMS = {"80": "access_target_2040_low"}
+TARGET_ITEMS = {"80": "access_target_2040_low", "90": "access_target_2040_mid"}
 
 
 class ElectricityAccess(DatasetCollection):
-    """Electricity access scenarios and the demand they add.
+    """Household electricity demand of each access scenario.
 
-    The baseline demand (NamPower, then NIRP growth) is taken as constant
-    access. Access rises linearly from the 2023 rate to the compact's 70% in
-    2030, then to the scenario's 2040 target. A newly connected person uses as
-    much as the average connected person, so demand scales with
-    access(year) / access(2023). The average includes mines and industry, so
-    this is an upper bound for new (mostly rural) households.
+    Access (share of households with electricity) rises linearly from the 2023
+    rate to the compact's 70% in 2030, then to the scenario's 2040 target.
+    Households grow with the population (constant household size). Household
+    demand at system level (sales x network losses) is:
+    - existing grid households (2023): ECB household sales, growing per household;
+    - new connections: households x access minus those with access in 2023; the
+      grid share of them ramps up to a settled use per year.
+    Off-grid connections add no grid demand.
     """
 
     name = "electricity_access"
@@ -32,12 +39,18 @@ class ElectricityAccess(DatasetCollection):
     def _get_data(self) -> dict[str, Dataset | DatasetCollection]:
         return {
             "national_energy_compact": NationalEnergyCompact(self.source_path),
+            "un_world_population_prospects": UNWorldPopulationProspects(self.source_path),
+            "ecb_domestic_consumption": ECBDomesticConsumption(self.source_path),
+            "nampower_demand": NamPowerDemand(self.source_path),
             "assumptions": ZENNamibiaAssumptions(self.source_path),
         }
 
     @property
     def _compact(self) -> NationalEnergyCompact:
         return self.data["national_energy_compact"]
+
+    def _assumed(self, item: str) -> float:
+        return self.data["assumptions"].value(item)
 
     def base_year(self) -> int:
         return 2023
@@ -48,7 +61,7 @@ class ElectricityAccess(DatasetCollection):
             return None
         if access == "100":
             return 1.0
-        return self.data["assumptions"].value(TARGET_ITEMS[access])
+        return self._assumed(TARGET_ITEMS[access])
 
     def milestones(self, access: str) -> list[tuple[int, float]]:
         """(year, access rate) points: 2023, the compact's 2030 target and the
@@ -74,14 +87,58 @@ class ElectricityAccess(DatasetCollection):
                 return a0 + (a1 - a0) * (year - y0) / (y1 - y0)
         return points[-1][1]
 
-    def demand_factor(self, year: int, access: str) -> float:
-        """Demand relative to the constant-access baseline in the same year."""
-        return self.access_rate(year, access) / self.access_rate(year, "const")
+    def households(self, year: int) -> float:
+        """Number of households: the 2023 census, growing with the population."""
+        population = self.data["un_world_population_prospects"]
+        return (self._assumed("households_2023") * population.population(year)
+                / population.population(self.base_year()))
+
+    def new_connections(self, year: int, access: str) -> float:
+        """Households with access beyond those with access in the base year."""
+        base = self.base_year()
+        connected = self.households(base) * self.access_rate(base, access)
+        return max(self.households(year) * self.access_rate(year, access) - connected, 0.0)
+
+    def grid_households(self) -> float:
+        """Grid-connected households in the base year."""
+        return self._assumed("households_2023") * self._compact.grid_access_rate()
+
+    def existing_use_kwh(self) -> float:
+        """Use per grid household in the base year: the latest ECB household sales."""
+        ecb = self.data["ecb_domestic_consumption"]
+        return ecb.consumption_gwh(ecb.latest_year()) * 1e6 / self.grid_households()
+
+    def new_connection_kwh(self, years_connected: int) -> float:
+        """Use of a new grid connection in its n-th year (1 = year of connection)."""
+        return min(years_connected * self._assumed("new_connection_kwh_step"),
+                   self._assumed("new_connection_kwh_full"))
+
+    def household_gwh(self, year: int, access: str) -> float:
+        """Household demand at system level (GWh)."""
+        base = self.base_year()
+        existing = (self.grid_households() * self.existing_use_kwh()
+                    * (1 + self._assumed("household_use_growth")) ** (year - base))
+        share = self._assumed("new_connection_grid_share")
+        new = sum((self.new_connections(y, access) - self.new_connections(y - 1, access))
+                  * share * self.new_connection_kwh(year - y + 1)
+                  for y in range(base + 1, year + 1))
+        return (existing + new) / 1e6 * self.data["nampower_demand"].loss_factor(base)
 
     def describe(self, access: str) -> str:
         start = self._compact.access_rate()
         if access == "const":
-            return f"access rate constant at {start:.1%} (2023)"
+            return f"access constant at {start:.1%} of households (2023)"
         path = ", ".join(f"{rate:.0%} in {year}" for year, rate in self.milestones(access)[1:])
-        return (f"access rate linear from {start:.1%} (2023) to {path}; demand scaled by "
-                f"access / {start:.1%}")
+        return f"access linear from {start:.1%} (2023) to {path}"
+
+    def describe_households(self) -> str:
+        a = self._assumed
+        return (f"Households: {a('households_2023'):,.0f} (2023 census), growing with the UN WPP "
+                f"population. Existing grid households ({self._compact.grid_access_rate():.1%} "
+                f"of all): ECB household sales, {self.existing_use_kwh():,.0f} kWh each, "
+                f"+{a('household_use_growth'):.0%}/yr. New connections: "
+                f"{a('new_connection_grid_share'):.0%} on the grid, rising by "
+                f"{a('new_connection_kwh_step'):.0f} kWh/yr to "
+                f"{a('new_connection_kwh_full'):.0f} kWh/yr. Sales x NamPower's demand/sales "
+                f"ratio ({self.data['nampower_demand'].loss_factor(self.base_year()):.3f}) "
+                "for network losses.")
