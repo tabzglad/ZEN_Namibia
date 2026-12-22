@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
-from zen_creator import Attribute, Dataset, DatasetCollection, Element
+from zen_creator import Attribute, Dataset, DatasetCollection, Element, Scenario
 
 from zen_namibia.datasets.dataset_collections._sources import cite
 from zen_namibia.datasets.dataset_collections.monetary_conversion import MonetaryConversion
@@ -14,11 +14,12 @@ from zen_namibia.datasets.datasets.energy_system.manual_plant_locations import (
     ManualPlantLocations,
 )
 from zen_namibia.datasets.datasets.technology.manual_baynes import ManualBaynes
-from zen_namibia.utils import model_years
+from zen_namibia.scenarios import scenarios
+from zen_namibia.utils import annuity, model_years
 
 
 class BaynesHydro(DatasetCollection):
-    """Baynes hydropower: Namibia's share, committed from the first model year after
+    """Baynes hydropower: Namibia's share, optional from the first model year after
     commissioning, with its capex and fixed O&M."""
 
     name = "baynes_hydro"
@@ -47,28 +48,40 @@ class BaynesHydro(DatasetCollection):
             {name: [baynes.namibia_mw() if y >= start else 0.0 for y in years]},
             index=pd.MultiIndex.from_tuples([(node, y) for y in years], names=["node", "year"]))
 
-    def get_capacity_limit(self, element: Element, lower: bool = False) -> Attribute:
-        """Committed (lower = upper limit): built in the first model year after commissioning."""
-        name = "capacity_lower_limit" if lower else "capacity_limit"
+    def get_capacity_limit(self, element: Element) -> Attribute:
+        """Optional: up to Namibia's share from the first model year after commissioning."""
         baynes = self.data["manual_baynes"]
         node = self.data["manual_plant_locations"].node("baynes")
-        text = ("Committed: Namibia's share ({mw:g} MW) from " if lower
-                else "Namibia's share ({mw:g} MW) at {node} from ")
-        return getattr(element, name).set_data(
-            default_value=0.0, unit=element.power_unit, df=self._share_by_year(element, name),
-            source=cite(self, text.format(mw=baynes.namibia_mw(), node=node)
-                        + "the first model year after commissioning "
-                        f"({baynes.value('commissioning_year'):g}).",
+        return element.capacity_limit.set_data(
+            default_value=0.0, unit=element.power_unit,
+            df=self._share_by_year(element, "capacity_limit"),
+            source=cite(self, f"Optional (not forced): up to Namibia's share "
+                              f"({baynes.namibia_mw():g} MW) at {node} from the first model year "
+                              f"after commissioning ({baynes.value('commissioning_year'):g}).",
                         "manual_baynes", "manual_plant_locations"),
         )
 
+    def annuity_ratio(self) -> float:
+        """Baynes' yearly payment at its own discount rate over that at the model's."""
+        value = self.data["assumptions"].value
+        years = value("baynes_lifetime")
+        return annuity(value("baynes_discount_rate"), years) / annuity(value("discount_rate"), years)
+
     def get_capex_specific_conversion(self, element: Element) -> Attribute:
+        """Sensitivity baynes_5pct: capex scaled so the model's annuity equals the
+        concessional one."""
         baynes = self.data["manual_baynes"]
+        ratio = self.annuity_ratio()
         return element.capex_specific_conversion.set_data(
             default_value=self.capex_per_mw(), unit=f"Euro/{element.power_unit}",
+            scenarios=[Scenario(name, default_op=ratio)
+                       for name, *_, trade in scenarios(element) if trade == "baynes_5pct"],
             source=cite(self, f"USD {baynes.value('capex_total_usd') / 1e9:.3f} bn / "
-                              f"{baynes.value('capacity_total_mw'):g} MW, 2023 ECB USD/EUR rate.",
-                        "manual_baynes", "monetary_conversion"),
+                              f"{baynes.value('capacity_total_mw'):g} MW, 2023 ECB USD/EUR rate. "
+                              f"Sensitivity baynes_5pct: x{ratio:.3f} (annuity at "
+                              f"{self.data['assumptions'].value('baynes_discount_rate'):.0%} over "
+                              "that at the model's discount rate).",
+                        "manual_baynes", "monetary_conversion", "assumptions"),
         )
 
     def get_opex_specific_fixed(self, element: Element) -> Attribute:

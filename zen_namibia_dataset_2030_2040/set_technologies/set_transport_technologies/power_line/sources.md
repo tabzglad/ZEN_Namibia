@@ -5,11 +5,11 @@ lifetime
 --------
 
 Step 1
-Danish Energy Agency lifetime of overhead AC lines.
+Lifetime of the overhead AC line.
 
 **Citations**
 
-- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
+- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheets 1.6 el trans OH (HVAC overhead) and H2 140 (hydrogen pipeline), 2025 euros
 
 capacity_existing
 -----------------
@@ -19,7 +19,7 @@ Lines in service in 2023: NamPower's corridors at circuits in service x assumed 
 
 **Citations**
 
-- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
+- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheets 1.6 el trans OH (HVAC overhead) and H2 140 (hydrogen pipeline), 2025 euros
 - **manual_transmission**: ZEN Namibia (2026). NamPower transmission lines between the model's Namibian nodes. ZEN Namibia, data/raw_data/03-technology/manual_transmission/corridors.csv.. Note: Compiled from NamPower ECC renewal applications (MEFT EIA portal, 2020-2025), World Bank P177328 appraisal (2023), Windhoek Express (2024) and Windhoek Observer (2026)
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
@@ -28,11 +28,11 @@ capacity_limit
 --------------
 
 Step 1
-Lines in service in the data year: NamPower's corridors at circuits in service x assumed capacity per circuit by voltage (surge impedance loading). Expandable without limit in the investment years. Grid-connected hydrogen scenarios: unlimited, free lines from each hydrogen site to its grid node (connection cost not modelled).
+Lines in service in the data year: NamPower's corridors at circuits in service x assumed capacity per circuit by voltage (surge impedance loading). Expandable without limit in the investment years.
 
 **Citations**
 
-- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
+- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheets 1.6 el trans OH (HVAC overhead) and H2 140 (hydrogen pipeline), 2025 euros
 - **manual_transmission**: ZEN Namibia (2026). NamPower transmission lines between the model's Namibian nodes. ZEN Namibia, data/raw_data/03-technology/manual_transmission/corridors.csv.. Note: Compiled from NamPower ECC renewal applications (MEFT EIA portal, 2020-2025), World Bank P177328 appraisal (2023), Windhoek Express (2024) and Windhoek Observer (2026)
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
@@ -45,7 +45,7 @@ Lines in service in each later year must be built, incl. those commissioned afte
 
 **Citations**
 
-- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
+- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheets 1.6 el trans OH (HVAC overhead) and H2 140 (hydrogen pipeline), 2025 euros
 - **manual_transmission**: ZEN Namibia (2026). NamPower transmission lines between the model's Namibian nodes. ZEN Namibia, data/raw_data/03-technology/manual_transmission/corridors.csv.. Note: Compiled from NamPower ECC renewal applications (MEFT EIA portal, 2020-2025), World Bank P177328 appraisal (2023), Windhoek Express (2024) and Windhoek Observer (2026)
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
@@ -60,22 +60,28 @@ opex_specific_fixed
 -------------------
 
 Step 1
-Danish Energy Agency fixed O&M of overhead AC lines (1.5% of capex per year) x line length.
+Fixed O&M of the overhead AC line (1.5% of capex per year) x length, half on each direction.
 
 **Citations**
 
-- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
+- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheets 1.6 el trans OH (HVAC overhead) and H2 140 (hydrogen pipeline), 2025 euros
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
+
+transport_loss_factor_linear
+----------------------------
+
+Step 1
+Assumption: power_line_loss_per_km = 0.00023 1/km: calibrated: the 2023 calibration run's line losses equal NamPower's 2023 losses (system demand 4055 GWh less sales 3530 GWh, annual report FY2023: 12.6% transmission losses); covers all network losses, which are taken out of demand (ElectricityDemand.sales_factor)
 
 capex_per_distance_transport
 ----------------------------
 
 Step 1
-Danish Energy Agency overhead AC line, EUR 750/MW/km (2025 euros, not deflated), charged on each direction built; zero on the hydrogen sites' grid connections.
+Overhead ac line: EUR 750/MW/km (2025 euros, not deflated), half on each direction, so a line built both ways pays its cost once.
 
 **Citations**
 
-- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
+- **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheets 1.6 el trans OH (HVAC overhead) and H2 140 (hydrogen pipeline), 2025 euros
 
 distance
 --------

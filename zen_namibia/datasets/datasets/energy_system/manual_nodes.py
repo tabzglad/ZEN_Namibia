@@ -10,15 +10,16 @@ from zen_creator.datasets.datasets.metadata import AssumptionInformation, Source
 from zen_namibia.utils import capacity_limit_df
 
 EARTH_RADIUS_KM = 6371.0
-ROLES = {"domestic", "hydrogen_export"}
+ROLES = {"domestic", "island"}
 TRADE = {"", "sapp_market", "contract"}
 
 
 class ManualNodes(Dataset[pd.DataFrame]):
-    """The model's nodes: four Namibian regions and the coastal hydrogen sites.
+    """The model's nodes: four Namibian regions and their island mirrors.
 
-    Domestic nodes hold demand and plants; hydrogen_export nodes are the
-    hydrogen sites. ``trade`` marks where electricity is imported: sapp_market
+    Domestic nodes hold demand and plants; island nodes mirror them for the
+    off-grid hydrogen system. ``hydrogen_port`` marks where each system delivers
+    its hydrogen. ``trade`` marks where electricity is imported: sapp_market
     (SAPP price, also exports) and contract (ZESCO, ZPC). ``profiles_from`` names the node
     whose wind and solar profiles a node without plants uses; ``wind_from`` the ERA5
     site whose wind a grid region without a representative wind plant uses. Coordinates (a
@@ -43,7 +44,8 @@ class ManualNodes(Dataset[pd.DataFrame]):
 
     def _set_data(self) -> pd.DataFrame:
         data = pd.read_csv(self.path, keep_default_na=False)
-        required = {"node", "lon", "lat", "role", "profiles_from", "wind_from", "trade"}
+        required = {"node", "lon", "lat", "role", "profiles_from", "wind_from", "trade",
+                    "hydrogen_port"}
         missing = required.difference(data.columns)
         if missing:
             raise ValueError(f"nodes.csv is missing columns: {', '.join(sorted(missing))}")
@@ -57,8 +59,9 @@ class ManualNodes(Dataset[pd.DataFrame]):
             raise ValueError("nodes.csv needs one sapp_market node and at least one domestic node")
         if not data.loc[data["trade"] != "", "role"].eq("domestic").all():
             raise ValueError("nodes.csv trade nodes must be domestic")
-        if (data["role"] == "hydrogen_export").sum() < 1:
-            raise ValueError("nodes.csv needs at least one hydrogen_export node")
+        ports = data[data["hydrogen_port"] == "yes"]
+        if sorted(ports["role"]) != sorted(set(data["role"])):
+            raise ValueError("nodes.csv needs one hydrogen_port per role")
         sources = set(data["profiles_from"]) - {""}
         if not sources.issubset(data.loc[data["role"] == "domestic", "node"]):
             raise ValueError("nodes.csv profiles_from must name domestic nodes")
@@ -74,8 +77,8 @@ class ManualNodes(Dataset[pd.DataFrame]):
         return list(self.data.index[self.data["role"] == "domestic"])
 
     def namibian_nodes(self) -> list[str]:
-        """The grid regions plus the off-grid hydrogen sites."""
-        return self.domestic_nodes() + self.hydrogen_nodes()
+        """The grid regions plus the island nodes."""
+        return self.domestic_nodes() + self.island_nodes()
 
     def profile_nodes(self) -> dict[str, str]:
         """Nodes without plants of their own -> node whose wind and solar profiles they use."""
@@ -94,9 +97,14 @@ class ManualNodes(Dataset[pd.DataFrame]):
         """Nodes where contract imports (ZESCO, ZPC) arrive."""
         return list(self.data.index[self.data["trade"] == "contract"])
 
-    def hydrogen_nodes(self) -> list[str]:
-        """The off-grid hydrogen sites (export ports), e.g. Luderitz and Walvis Bay."""
-        return list(self.data.index[self.data["role"] == "hydrogen_export"])
+    def island_nodes(self) -> list[str]:
+        """The island hydrogen system's nodes, mirrors of the grid regions."""
+        return list(self.data.index[self.data["role"] == "island"])
+
+    def hydrogen_port(self, role: str) -> str:
+        """Node where the grid ('domestic') or island system delivers hydrogen."""
+        data = self.data
+        return str(data.index[(data["role"] == role) & (data["hydrogen_port"] == "yes")][0])
 
     def distance_km(self, node_from: str, node_to: str) -> float:
         """Great-circle distance between two node coordinates."""
@@ -118,16 +126,16 @@ class ManualNodes(Dataset[pd.DataFrame]):
         return element.set_nodes.set_data(
             df=self.data[["lon", "lat"]],
             source=SourceInformation(
-                description="Four Namibian regions (North, Central, Coast, South) and the "
-                            "coastal hydrogen sites (near Luderitz and at Walvis Bay).",
+                description="Four Namibian regions (North, Central, Coast, South) and their "
+                            "island mirrors for the off-grid hydrogen system.",
                 metadata=self.metadata,
             ),
         )
 
     def new_technology_nodes(self, where: str) -> list[str]:
         """Nodes where a new technology may be built: 'grid' (the domestic
-        regions), 'hydrogen' (the off-grid hydrogen sites) or 'namibia' (both)."""
-        return {"grid": self.domestic_nodes(), "hydrogen": self.hydrogen_nodes(),
+        regions), 'island' (their mirrors) or 'namibia' (both)."""
+        return {"grid": self.domestic_nodes(), "island": self.island_nodes(),
                 "namibia": self.namibian_nodes()}[where]
 
     def new_technology_limit_df(self, element: Element, nodes: list[str],

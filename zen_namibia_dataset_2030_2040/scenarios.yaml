@@ -5,6 +5,34 @@ constant_access_rate_constant_use_no_hydrogen:
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen
+constant_access_rate_constant_use_no_hydrogen_baynes_discount_5pct:
+  baynes_hydro_turbine:
+    capex_specific_conversion:
+      default_op: 0.6701103523617465
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen_baynes_discount_5pct
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen_baynes_discount_5pct
+constant_access_rate_constant_use_no_hydrogen_imports_max_20pct:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen_imports_max_20pct
+    availability_import_yearly:
+      file: availability_import_yearly_constant_access_rate_constant_use_no_hydrogen_imports_max_20pct
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen_imports_max_20pct
+constant_access_rate_constant_use_no_hydrogen_sapp_price_rising:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen_sapp_price_rising
+    price_import_yearly_variation:
+      file: price_import_yearly_variation_constant_access_rate_constant_use_no_hydrogen_sapp_price_rising
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen_sapp_price_rising
 constant_access_rate_rising_use_no_hydrogen:
   electricity:
     demand_yearly_variation:
@@ -23,12 +51,11 @@ universal_access_2040_rising_use_hydrogen_10pct_grid:
   biomass_power_plant:
     capacity_limit:
       file: capacity_limit_universal_access_2040_rising_use_hydrogen_10pct_grid
-  power_line:
-    capacity_limit:
-      file: capacity_limit_universal_access_2040_rising_use_hydrogen_10pct_grid
   electricity:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_grid
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_10pct_grid
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_grid
@@ -39,6 +66,8 @@ universal_access_2040_rising_use_hydrogen_10pct_island:
   electricity:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_island
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_10pct_island
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_island
@@ -46,12 +75,11 @@ universal_access_2040_rising_use_hydrogen_25pct_grid:
   biomass_power_plant:
     capacity_limit:
       file: capacity_limit_universal_access_2040_rising_use_hydrogen_25pct_grid
-  power_line:
-    capacity_limit:
-      file: capacity_limit_universal_access_2040_rising_use_hydrogen_25pct_grid
   electricity:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_grid
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_25pct_grid
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_grid
@@ -62,9 +90,35 @@ universal_access_2040_rising_use_hydrogen_25pct_island:
   electricity:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_island
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_25pct_island
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_island
+universal_access_2040_rising_use_hydrogen_50pct_grid:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_50pct_grid
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_50pct_grid
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_50pct_grid
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_50pct_grid
+universal_access_2040_rising_use_hydrogen_50pct_island:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_50pct_island
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_50pct_island
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_50pct_island
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_50pct_island
 universal_access_2040_rising_use_hydrogen_export_3eur:
   biomass_power_plant:
     capacity_limit:
@@ -72,6 +126,8 @@ universal_access_2040_rising_use_hydrogen_export_3eur:
   electricity:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_3eur
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_export_3eur
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_3eur
@@ -86,6 +142,8 @@ universal_access_2040_rising_use_hydrogen_export_4eur:
   electricity:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_export_4eur
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur
@@ -93,6 +151,24 @@ universal_access_2040_rising_use_hydrogen_export_4eur:
       file: availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur
     price_export:
       file: price_export_universal_access_2040_rising_use_hydrogen_export_4eur
+universal_access_2040_rising_use_hydrogen_export_4eur_grid:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_export_4eur_grid
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur_grid
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_export_4eur_grid
+    price_export:
+      file: price_export_universal_access_2040_rising_use_hydrogen_export_4eur_grid
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur_grid
+    availability_export_yearly_variation:
+      file: availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur_grid
+    price_export:
+      file: price_export_universal_access_2040_rising_use_hydrogen_export_4eur_grid
 universal_access_2040_rising_use_hydrogen_export_5eur:
   biomass_power_plant:
     capacity_limit:
@@ -100,6 +176,8 @@ universal_access_2040_rising_use_hydrogen_export_5eur:
   electricity:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_export_5eur
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur
@@ -107,6 +185,24 @@ universal_access_2040_rising_use_hydrogen_export_5eur:
       file: availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur
     price_export:
       file: price_export_universal_access_2040_rising_use_hydrogen_export_5eur
+universal_access_2040_rising_use_hydrogen_export_5eur_grid:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_export_5eur_grid
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur_grid
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_export_5eur_grid
+    price_export:
+      file: price_export_universal_access_2040_rising_use_hydrogen_export_5eur_grid
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur_grid
+    availability_export_yearly_variation:
+      file: availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur_grid
+    price_export:
+      file: price_export_universal_access_2040_rising_use_hydrogen_export_5eur_grid
 universal_access_2040_rising_use_hydrogen_export_6eur:
   biomass_power_plant:
     capacity_limit:
@@ -114,6 +210,8 @@ universal_access_2040_rising_use_hydrogen_export_6eur:
   electricity:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_6eur
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_hydrogen_export_6eur
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_6eur
@@ -128,3 +226,31 @@ universal_access_2040_rising_use_no_hydrogen:
   hydrogen:
     demand_yearly_variation:
       file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen
+universal_access_2040_rising_use_no_hydrogen_baynes_discount_5pct:
+  baynes_hydro_turbine:
+    capex_specific_conversion:
+      default_op: 0.6701103523617465
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen_baynes_discount_5pct
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen_baynes_discount_5pct
+universal_access_2040_rising_use_no_hydrogen_imports_max_20pct:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen_imports_max_20pct
+    availability_import_yearly:
+      file: availability_import_yearly_universal_access_2040_rising_use_no_hydrogen_imports_max_20pct
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen_imports_max_20pct
+universal_access_2040_rising_use_no_hydrogen_sapp_price_rising:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen_sapp_price_rising
+    price_import_yearly_variation:
+      file: price_import_yearly_variation_universal_access_2040_rising_use_no_hydrogen_sapp_price_rising
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen_sapp_price_rising

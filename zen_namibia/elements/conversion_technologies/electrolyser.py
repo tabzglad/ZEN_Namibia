@@ -14,13 +14,14 @@ from zen_namibia.datasets.dataset_collections.hydrogen_technology_costs import (
 from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
     ZENNamibiaAssumptions,
 )
+from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 from zen_namibia.datasets.datasets.technology.iea_future_of_hydrogen import (
     IEAFutureOfHydrogen2019,
 )
 
 
 class Electrolyser(ConversionTechnology):
-    """Electrolysers at the off-grid hydrogen sites; capacity in MW of
+    """Electrolysers at any grid region or island node; capacity in MW of
     electricity input, sized by the model."""
 
     name: str = "electrolyser"
@@ -41,8 +42,9 @@ class Electrolyser(ConversionTechnology):
         return ZENNamibiaAssumptions(self.source_path).get_lifetime(self, "electrolyser_lifetime")
 
     def _set_conversion_factor(self) -> Attribute:
-        """Hydrogen out (LHV) per MWh of electricity in."""
-        return IEAFutureOfHydrogen2019(self.source_path).get_conversion_factor(self)
+        """Hydrogen out (LHV) per MWh of electricity in, rising after 2030."""
+        nodes = ManualNodes(self.source_path).namibian_nodes()
+        return IEAFutureOfHydrogen2019(self.source_path).get_conversion_factor(self, nodes)
 
     def _set_capacity_limit(self) -> Attribute:
         return HydrogenDemand(self.source_path).get_technology_capacity_limit(self)

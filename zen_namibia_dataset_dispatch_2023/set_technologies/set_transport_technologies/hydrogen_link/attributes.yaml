@@ -2,7 +2,7 @@ reference_carrier:
   default_value:
   - hydrogen
 lifetime:
-  default_value: 30.0
+  default_value: 50.0
   unit: '1'
 construction_time:
   default_value: 0.0
@@ -32,7 +32,7 @@ max_load:
   default_value: 1.0
   unit: '1'
 opex_specific_variable:
-  default_value: 0.01
+  default_value: 0.0
   unit: Euro/MWh
 opex_specific_fixed:
   default_value: 0.0
@@ -47,11 +47,11 @@ max_diffusion_rate:
   default_value: inf
   unit: '1'
 transport_loss_factor_linear:
-  default_value: 0.0
+  default_value: 1.8e-05
   unit: 1/km
 capex_per_distance_transport:
   default_value: 0.0
-  unit: Euro/MW/km
+  unit: Euro/(MW*km)
 distance:
   default_value: 0.0
   unit: km

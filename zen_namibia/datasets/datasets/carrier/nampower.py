@@ -1,15 +1,12 @@
-"""NamPower annual reports: demand, trade and prices (02-carrier/nampower/)."""
+"""NamPower annual reports: demand and prices (02-carrier/nampower/)."""
 from __future__ import annotations
 
-from math import inf
 from pathlib import Path
 
 import pandas as pd
-from zen_creator import Attribute, Dataset, Element, MetaData
-from zen_creator.datasets.datasets.metadata import SourceInformation
+from zen_creator import Dataset, MetaData
 
 from zen_namibia.datasets.datasets._item_table import ItemValues, read_item_table
-from zen_namibia.utils import DATA_YEAR, model_years
 
 DEMAND_COLUMNS = [
     "year",
@@ -48,52 +45,6 @@ class NamPowerPrices(ItemValues, Dataset[pd.DataFrame]):
         if (data["value"] <= 0).any():
             raise ValueError("prices.csv has non-positive values")
         return data
-
-
-class NamPowerTrade(Dataset[pd.DataFrame]):
-    """NamPower's annual imports and exports (imports_exports.csv)."""
-
-    name = "nampower_trade"
-
-    def _set_metadata(self) -> MetaData:
-        return nampower_metadata(self.name)
-
-    def _set_path(self) -> Path:
-        return self.source_path / "02-carrier" / "nampower" / "imports_exports.csv"
-
-    def _set_data(self) -> pd.DataFrame:
-        data = pd.read_csv(self.path)
-        if not {"year", "exports_gwh"}.issubset(data.columns):
-            raise ValueError("imports_exports.csv needs year and exports_gwh columns")
-        return data.set_index("year")
-
-    def latest_exports_gwh(self) -> tuple[int, float]:
-        """Exports in the latest reported year."""
-        year = int(self.data.index.max())
-        return year, float(self.data.loc[year, "exports_gwh"])
-
-    def get_availability_export_yearly(self, element: Element, node: str) -> Attribute:
-        """Annual exports at the export node: unbounded in the data year
-        (calibration); later capped at NamPower's latest reported exports, so
-        new capacity serves Namibia and hydrogen, not SAPP sales at a fixed price."""
-        year_reported, exports_gwh = self.latest_exports_gwh()
-        years = model_years(element)
-        df = pd.DataFrame(
-            {"availability_export_yearly": [
-                inf if year == DATA_YEAR else exports_gwh * 1000.0 for year in years
-            ]},
-            index=pd.MultiIndex.from_tuples([(node, y) for y in years], names=["node", "year"]),
-        )
-        return element.availability_export_yearly.set_data(
-            default_value=inf, unit=f"{element.power_unit}*h", df=df,
-            source=SourceInformation(
-                description=(
-                    f"Exports at {node} unbounded in {DATA_YEAR} (calibration); in later years capped at "
-                    f"NamPower's {year_reported} exports ({exports_gwh:,.0f} GWh)."
-                ),
-                metadata=self.metadata,
-            ),
-        )
 
 
 class NamPowerDemand(Dataset[pd.DataFrame]):

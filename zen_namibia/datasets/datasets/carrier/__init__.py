@@ -1,7 +1,7 @@
 from .ecb_statistical_bulletin import ECBDistributionSales, ECBDomesticConsumption
 from .manual_gdp import ManualRealGDPGrowth
 from .insee import INSEEFuelPrices
-from .nampower import NamPowerDemand, NamPowerPrices, NamPowerTrade
+from .nampower import NamPowerDemand, NamPowerPrices
 from .manual_large_customers import ManualLargeCustomers
 from .mission_300 import NationalEnergyCompact
 from .namibia_hydrogen_strategy import NamibiaHydrogenStrategy
@@ -21,7 +21,6 @@ __all__ = [
     "NamPowerDemand",
     "ManualImportContracts",
     "NamPowerPrices",
-    "NamPowerTrade",
     "NIRPDemandGrowth",
     "PyPSA",
     "ManualRealGDPGrowth",

@@ -3,8 +3,10 @@ set_nodes:
 - NAM_CENTRAL
 - NAM_COAST
 - NAM_SOUTH
-- NAM_HYPHEN
-- NAM_WALVIS
+- ISL_NORTH
+- ISL_CENTRAL
+- ISL_COAST
+- ISL_SOUTH
 reference_year: 2023
 unaggregated_time_steps_per_year: 8760
 aggregated_time_steps_per_year: 1000

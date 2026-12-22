@@ -48,7 +48,7 @@ class Battery(StorageTechnology):
             self, "energy_to_power_ratio_max", "battery_max_duration", unit="h")
 
     def _set_capacity_limit(self) -> Attribute:
-        """At the grid regions and at the hydrogen sites."""
+        """At the grid regions and the island nodes."""
         return ManualNodes(self.source_path).get_new_technology_capacity_limit(self, where="namibia")
 
     def _set_capacity_limit_energy(self) -> Attribute:

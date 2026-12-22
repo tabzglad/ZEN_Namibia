@@ -117,16 +117,25 @@ class ElectricityDemand(DatasetCollection):
                 + self.data["electricity_access"].household_gwh(year, access, use))
 
     def node_energy(self, year: int, access: str = "const", use: str = "rising") -> pd.Series:
-        """Annual demand per node (GWh): the national total (energy_gwh) split into
-        large customers at their nodes, new household connections by node shares,
-        and the rest by distributor sales shares."""
+        """Yearly demand per region (GWh), without grid losses. Mines and other
+        large customers sit at their region, new households follow the
+        new-connection shares, and the rest follows distributor sales."""
         shares = self.data["regional_shares"].distribution_shares()
         access_data = self.data["electricity_access"]
         large = self._large(year)
         new = access_data.household_parts(year, access, use)[1]
         rest = self.energy_gwh(year, access, use) - large.sum() - new
-        return (shares * rest + access_data.new_connection_shares(list(shares.index)) * new
-                + large)
+        return ((shares * rest + access_data.new_connection_shares(list(shares.index)) * new)
+                * self.sales_factor() + large)
+
+    def sales_factor(self) -> float:
+        """Factor that removes grid losses from demand (not from large customers,
+        whose demand is metered): NamPower's 2023 sales / energy fed in. The
+        power lines model the losses instead, so they are counted once."""
+        row = self.data["nampower_demand"].demand_in(DATA_YEAR)
+        large = self._large(DATA_YEAR).sum()
+        return ((float(row["sales_namibia_gwh"]) - large)
+                / (float(row["energy_consumption_gwh"]) - large))
 
     def yearly_variation(self, element: Element, access: str = "const",
                          use: str = "rising") -> pd.DataFrame:
@@ -167,10 +176,9 @@ class ElectricityDemand(DatasetCollection):
 
     def regional_profiles(self, year: int) -> pd.DataFrame:
         """National profile split over the Namibian nodes by demand share (same
-        shape everywhere: no regional load shapes are published)."""
+        shape everywhere: no regional load shapes are published), without losses."""
         national = self._profile_for_year(year)
-        energy = self.node_energy(year)
-        shares = energy / energy.sum()
+        shares = self.node_energy(year) / float(self._reported()[year])
         return pd.DataFrame({node: national.to_numpy() * share for node, share in shares.items()},
                             index=national.index)
 
@@ -185,7 +193,7 @@ class ElectricityDemand(DatasetCollection):
         # Every selected scenario is listed, so all run under their names.
         access_scenarios = [
             Scenario(name, yearly_variations_df=self.yearly_variation(element, access, use))
-            for name, access, use, _ in scenarios(element)
+            for name, access, use, *_ in scenarios(element)
         ]
         return element.demand.set_data(
             default_value=0.0,
@@ -201,7 +209,9 @@ class ElectricityDemand(DatasetCollection):
                     f"after {last} the large customers by their start and end years, the "
                     f"rest at the NIRP 2022 growth of {rate:.1%}/yr; household "
                     "demand follows the access scenario. " + access_data.describe_households()
-                    + " Node split per year: large customers at their nodes (start and end "
+                    + f" Grid losses removed (x{self.sales_factor():.3f}, all but large "
+                    "customers) and modelled on the power lines instead."
+                    " Node split per year: large customers at their nodes (start and end "
                     "years), new connections by node shares, the rest by ECB 2022 distributor "
                     "sales. Shares " + "; ".join(
                         f"{y}: " + ", ".join(f"{n} {v:.1%}" for n, v in

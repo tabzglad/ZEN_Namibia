@@ -29,7 +29,7 @@ min_load:
   default_value: 0.0
   unit: '1'
 max_load:
-  default_value: 0.29447317392464856
+  default_value: 0.29246821149825775
   unit: '1'
 opex_specific_variable:
   default_value: 0.0

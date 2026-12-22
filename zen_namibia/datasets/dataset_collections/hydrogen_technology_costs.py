@@ -88,13 +88,19 @@ class HydrogenTechnologyCosts(DatasetCollection):
                         "monetary_conversion"))
 
     def get_electrolyser_opex_fixed(self, element: Element) -> Attribute:
+        """A fixed share of each year's capex."""
         share = self.data["iea_future_of_hydrogen_2019"].value("electrolyser_fixed_om_share")
+        value = share * self.electrolyser_capex_per_mw()
+        iea = self.data["iea_weo_2024_cost_projections"]
         return element.opex_specific_fixed.set_data(
-            default_value=share * self.electrolyser_capex_per_mw(),
-            unit=f"Euro/{element.power_unit}",
-            source=cite(self, f"Fixed O&M {share:.1%} of capex per year (IEA 2019) x IEA 2024 "
-                              "capex.", "iea_future_of_hydrogen_2019",
-                        "iea_global_hydrogen_review_2024", "monetary_conversion"))
+            default_value=value, unit=f"Euro/{element.power_unit}",
+            df=cost_by_year_df(element, value,
+                               lambda year, base: iea.factor("electrolyser", year, base),
+                               "opex_specific_fixed"),
+            source=cite(self, f"Fixed O&M {share:.1%} of each year's capex (IEA 2019) x IEA "
+                              "2024 capex and its projected change.", "iea_future_of_hydrogen_2019",
+                        "iea_global_hydrogen_review_2024", "iea_weo_2024_cost_projections",
+                        "monetary_conversion"))
 
     # ---------- hydrogen storage ----------
 

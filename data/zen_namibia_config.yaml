@@ -3,25 +3,29 @@ source_path: "./data/raw_data"
 
 # all settings in the system.yaml file with the exception of technology lists
 system:
-  # Namibia in four regions and two coastal hydrogen sites (nodes.csv).
+  # Namibia in four regions and their island mirrors (off-grid hydrogen
+  # system, nodes.csv).
   # Must list exactly the nodes of nodes.csv.
   set_nodes:
     - NAM_NORTH
     - NAM_CENTRAL
     - NAM_COAST
     - NAM_SOUTH
-    - NAM_HYPHEN
-    - NAM_WALVIS
+    - ISL_NORTH
+    - ISL_CENTRAL
+    - ISL_COAST
+    - ISL_SOUTH
   # Planning run: 2030 and 2040. All hourly data and the existing fleet are
   # for 2023 (DATA_YEAR in zen_namibia/utils.py); the 2023 calibration run is
   # data/zen_namibia_config_calibration_2023.yaml.
   reference_year: 2030
   unaggregated_time_steps_per_year: 8760
   # Time-series aggregation: the 8760 hours are clustered into this many
-  # representative hours (e.g. 500-2000; more is slower but closer to 8760). Storage levels
+  # representative hours (250: same cost within 0.1% as 1,000, about 3x faster; more is
+  # slower but closer to 8760). Storage levels
   # still follow the full year in order. Set conduct_time_series_aggregation
   # to false to solve all 8760 hours.
-  aggregated_time_steps_per_year: 1000
+  aggregated_time_steps_per_year: 250
   conduct_time_series_aggregation: true
   # 2030 and 2040, investment in both. Each model year stands for the years
   # until the next one: 2030's system and costs count for 2030-2039, 2040

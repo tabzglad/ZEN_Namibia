@@ -11,18 +11,7 @@ capacity_limit
 --------------
 
 Step 1
-Namibia's share (440.5 MW) at NAM_NORTH from the first model year after commissioning (2032).
-
-**Citations**
-
-- **manual_baynes**: ZEN Namibia (2026). Baynes Hydropower Project. ZEN Namibia, data/raw_data/03-technology/manual_baynes/baynes_project.csv. https://au-pida.org/prospectus/project.php?id=90. Note: Compiled from the AU-PIDA investment prospectus, NamPower (Windhoek Express), Power Technology and Global Energy Monitor (source column)
-- **manual_plant_locations**: ZEN Namibia (2026). Location of NamPower's power stations. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/plant_locations.csv.
-
-capacity_lower_limit
---------------------
-
-Step 1
-Committed: Namibia's share (440.5 MW) from the first model year after commissioning (2032).
+Optional (not forced): up to Namibia's share (440.5 MW) at NAM_NORTH from the first model year after commissioning (2032).
 
 **Citations**
 
@@ -61,7 +50,7 @@ capex_specific_conversion
 -------------------------
 
 Step 1
-USD 1.512 bn / 881 MW, 2023 ECB USD/EUR rate.
+USD 1.512 bn / 881 MW, 2023 ECB USD/EUR rate. Sensitivity baynes_5pct: x0.670 (annuity at 5% over that at the model's discount rate).
 
 **Citations**
 
@@ -69,3 +58,4 @@ USD 1.512 bn / 881 MW, 2023 ECB USD/EUR rate.
 - **monetary_conversion**:
   - **bank_of_namibia**: Bank of Namibia (2026). Quarterly Bulletin: foreign exchange rates and consumer price index. Bank of Namibia Quarterly Bulletin (December 2024, March 2026). https://www.bon.com.na. Note: Annual averages computed from the monthly period averages; 2023 N$/EUR from the December 2024 bulletin, Table IV.J, p. 147; CPI from the March 2026 bulletin
   - **ecb**: European Central Bank (2024). Euro foreign exchange reference rates, US dollar. ECB Data Portal, series EXR.A.USD.EUR.SP00.A and EXR.M.USD.EUR.SP00.A. https://data.ecb.europa.eu/data/datasets/EXR
+- **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.

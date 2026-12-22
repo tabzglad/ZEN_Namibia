@@ -3,15 +3,18 @@ source_path: "./data/raw_data"
 
 # all settings in the system.yaml file with the exception of technology lists
 system:
-  # Namibia in four regions and two coastal hydrogen sites (nodes.csv).
+  # Namibia in four regions and their island mirrors (off-grid hydrogen
+  # system, nodes.csv).
   # Must list exactly the nodes of nodes.csv.
   set_nodes:
     - NAM_NORTH
     - NAM_CENTRAL
     - NAM_COAST
     - NAM_SOUTH
-    - NAM_HYPHEN
-    - NAM_WALVIS
+    - ISL_NORTH
+    - ISL_CENTRAL
+    - ISL_COAST
+    - ISL_SOUTH
   # Calibration run: the 2023 fleet as it was, dispatch only (no investment,
   # no scenarios). The planning run is data/zen_namibia_config.yaml.
   reference_year: 2023

@@ -56,5 +56,10 @@ class PowerLine(TransportTechnology):
             self, "opex_specific_variable", "power_line_wheeling_cost",
             unit=f"Euro/({self.power_unit}*h)")
 
+    def _set_transport_loss_factor_linear(self) -> Attribute:
+        """Grid losses per km, set so 2023 matches NamPower's reported losses."""
+        return ZENNamibiaAssumptions(self.source_path).get_attribute(
+            self, "transport_loss_factor_linear", "power_line_loss_per_km", unit="1/km")
+
     def _set_distance(self) -> Attribute:
         return Interconnectors(self.source_path).get_distance(self)

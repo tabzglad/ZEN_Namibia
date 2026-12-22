@@ -55,9 +55,9 @@ class RenewableFleet(DatasetCollection):
     NamPower's Omburu PV unit) with capacity-weighted hourly profiles from ERA5
     weather and each plant's Renewables.ninja settings,
     committed projects, and unlimited new capacity after 2023 at
-    nodes with a profile. Nodes without plants (the hydrogen sites) borrow the
-    solar profile of the node in nodes.csv (profiles_from); their wind comes
-    from ERA5 wind speeds at the site and a turbine power curve. Later years:
+    nodes with a profile. Grid regions without a wind plant use ERA5 wind at a
+    site (wind_from) and a turbine power curve; the island nodes copy their grid
+    region's profiles (profiles_from). Later years:
     2023 pattern scaled to the 2014-2023 mean and the CMIP6 change."""
 
     name = "renewable_fleet"
@@ -83,13 +83,6 @@ class RenewableFleet(DatasetCollection):
             "assumptions": ZENNamibiaAssumptions(self.source_path),
             "manual_planned_projects": ManualPlannedProjects(self.source_path),
         }
-
-    def _site_wind_nodes(self, technology: str) -> list[str]:
-        """Borrowing nodes whose wind profile comes from ERA5 instead."""
-        if technology != "wind":
-            return []
-        era5 = self.data["era5_profiles"]
-        return [n for n in self.data["manual_nodes"].profile_nodes() if n in era5]
 
     def _plants(self, technology: str, year: int) -> pd.DataFrame:
         """Plants with node, capacity and profile file (solar: plus Omburu PV)."""
@@ -140,8 +133,8 @@ class RenewableFleet(DatasetCollection):
     def profiles(self, element: Element, year: int = DATA_YEAR) -> pd.DataFrame:
         """Hourly capacity factor per node: capacity-weighted mean of its plants.
         Rosh Pinah's node is scaled to NamPower's P50 (times the CMIP6 change after
-        2023); borrowing nodes copy their source, except hydrogen-site wind; grid-region wind
-        without a representative plant uses an ERA5 site (nodes.csv wind_from)."""
+        2023); grid-region wind without a representative plant uses an ERA5 site (nodes.csv
+        wind_from); borrowing nodes (the island mirrors) copy their source."""
         technology = TECHNOLOGY[element.name]
         era5 = self.data["era5_profiles"]
         plants = self._plants(technology, DATA_YEAR)
@@ -165,13 +158,11 @@ class RenewableFleet(DatasetCollection):
                     for row in rows.itertuples())
                 target *= change
             columns[node] = (columns[node] * target / float(columns[node].mean())).clip(upper=1.0)
-        site_wind = self._site_wind_nodes(technology)
-        for node, source in self.data["manual_nodes"].profile_nodes().items():
-            columns[node] = (self.site_profile(technology, node, year)
-                             if node in site_wind else columns[source])
         if technology == "wind":
             for node, site in self.data["manual_nodes"].wind_sites().items():
                 columns[node] = self.site_profile(technology, site, year)
+        for node, source in self.data["manual_nodes"].profile_nodes().items():
+            columns[node] = columns[source]
         profiles = pd.DataFrame({n: p.to_numpy() for n, p in columns.items()},
                                 index=pd.RangeIndex(STEPS_PER_YEAR, name="time"))
         if len(profiles) != STEPS_PER_YEAR:
@@ -269,17 +260,17 @@ class RenewableFleet(DatasetCollection):
                             "(NamPower P50 yield of the Rosh Pinah wind farm"
                             + (", times the CMIP6 change" if future else "")
                             + ")")
-        site_wind = self._site_wind_nodes(technology)
-        borrowed = {n: s for n, s in self.data["manual_nodes"].profile_nodes().items()
-                    if n not in site_wind}
+        borrowed = self.data["manual_nodes"].profile_nodes()
         if borrowed:
             description += "; " + ", ".join(f"{n} uses the profile of {src}"
                                             for n, src in borrowed.items())
-        if site_wind:
+        wind_sites = self.data["manual_nodes"].wind_sites()
+        if technology == "wind" and wind_sites:
             era5 = self.data["era5_profiles"]
-            description += (f"; at {', '.join(site_wind)} (no wind plants), ERA5 wind at "
-                            f"{era5.site_hub_height_m:g} m converted with the {era5.site_turbine} "
-                            "power curve of the Renewables.ninja model, smoothed as in that model")
+            description += (f"; at {', '.join(wind_sites)} (no representative wind plant), ERA5 "
+                            f"wind at {era5.site_hub_height_m:g} m converted with the "
+                            f"{era5.site_turbine} power curve of the Renewables.ninja model, "
+                            "smoothed as in that model")
         keys = ["manual_renewable_plants", "era5_profiles", "renewables_ninja",
                 "nampower_capacities", "manual_plant_locations", "manual_nodes", "assumptions"]
         if future:

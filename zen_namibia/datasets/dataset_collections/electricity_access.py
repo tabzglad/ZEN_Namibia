@@ -11,9 +11,13 @@ from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
 from zen_namibia.datasets.datasets.carrier.ecb_statistical_bulletin import (
     ECBDomesticConsumption,
 )
+from zen_namibia.datasets.datasets.carrier.glcep import ElectrificationPlan
 from zen_namibia.datasets.datasets.carrier.mission_300 import NationalEnergyCompact
 from zen_namibia.datasets.datasets.carrier.nampower import NamPowerDemand
+from zen_namibia.datasets.datasets.carrier.nsa_census import NSACensus
 from zen_namibia.datasets.datasets.carrier.un_wpp import UNWorldPopulationProspects
+from zen_namibia.datasets.datasets.financial.bank_of_namibia import BankOfNamibia
+from zen_namibia.utils import annuity
 
 # Assumption item of each scenario's 2040 access rate ("100": universal, "const": 2023 rate).
 TARGET_ITEMS = {"80": "access_target_2040_low", "90": "access_target_2040_mid"}
@@ -45,6 +49,9 @@ class ElectricityAccess(DatasetCollection):
             "ecb_domestic_consumption": ECBDomesticConsumption(self.source_path),
             "nampower_demand": NamPowerDemand(self.source_path),
             "assumptions": ZENNamibiaAssumptions(self.source_path),
+            "glcep": ElectrificationPlan(self.source_path),
+            "bank_of_namibia": BankOfNamibia(self.source_path),
+            "nsa_census": NSACensus(self.source_path),
         }
 
     @property
@@ -139,6 +146,29 @@ class ElectricityAccess(DatasetCollection):
     def household_gwh(self, year: int, access: str, use: str = "rising") -> float:
         """Household demand at system level (GWh)."""
         return sum(self.household_parts(year, access, use))
+
+    def cost_per_connection_eur(self) -> float:
+        """GLCEP average cost of a new connection, at the 2023 N$/EUR rate."""
+        return (self.data["glcep"].cost_per_connection_nad()
+                / self.data["bank_of_namibia"].nad_per_eur(self.base_year()))
+
+    def connection_cost_eur(self, year: int, access: str) -> float:
+        """Annualized cost (EUR/yr) of the new connections made by this year: not
+        in the model, added to the result charts."""
+        payment = annuity(self._assumed("discount_rate"), self._assumed("connection_lifetime"))
+        return self.new_connections(year, access) * self.cost_per_connection_eur() * payment
+
+    def new_connections_by_region(self, year: int, access: str) -> pd.Series:
+        """New connections per census region: households without access in 2023, by
+        the rise in the access rate (census backlog), plus new households at the
+        year's access rate, by the 2011-2023 population growth."""
+        base = self.base_year()
+        census = self.data["nsa_census"]
+        backlog = census.without_access() / census.without_access().sum()
+        rate, rate0 = self.access_rate(year, access), self.access_rate(base, access)
+        catch_up = self.households(base) * (rate - rate0)
+        growth = (self.households(year) - self.households(base)) * rate
+        return backlog * max(catch_up, 0.0) + census.growth_shares() * max(growth, 0.0)
 
     def new_connection_shares(self, nodes: list[str]) -> pd.Series:
         """Share of new connections at each node (assumptions)."""

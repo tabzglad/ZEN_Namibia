@@ -120,8 +120,8 @@ def hub_wind_speed(weather: pd.DataFrame, height: float) -> np.ndarray:
 
 class ERA5Profiles(Dataset[dict]):
     """ERA5 weather per site: 2023 in era5/, 2014-2022 in era5_historical/.
-    Output uses each Renewables.ninja file's plant settings (hydrogen sites: a
-    V112 at 100 m)."""
+    Output uses each Renewables.ninja file's plant settings (wind sites without a
+    plant: a V112 at 100 m)."""
 
     name = "era5_profiles"
     site_turbine = "Vestas V112-3.3 MW"

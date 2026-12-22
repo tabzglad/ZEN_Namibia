@@ -43,6 +43,9 @@ class Electricity(Carrier):
         """The zen-creator default of 0 would block exports."""
         return ElectricityTrade(self.source_path).get_availability_export_yearly(self)
 
+    def _set_availability_import_yearly(self) -> Attribute:
+        return ElectricityTrade(self.source_path).get_availability_import_yearly(self)
+
     def _set_price_import(self) -> Attribute:
         return ElectricityTrade(self.source_path).get_price_import(self)
 

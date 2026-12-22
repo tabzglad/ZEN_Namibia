@@ -1,0 +1,3 @@
+item,value,unit,source
+universal_access_cost,13.4e9,N$,"Geospatial Least-Cost Electrification Plan (GLCEP): cost of universal access (The Brief, 14 April 2025, https://thebrief.com.na/2025/04/namibia-electrifies-2634-households-in-two-years/: 'approximately 432,000 existing and future households ... still require electricity ... The cost of reaching this target by 2030 was estimated at N$13.4 billion')"
+households_to_connect,432000,households,"GLCEP, same article: households still to be connected for universal access"

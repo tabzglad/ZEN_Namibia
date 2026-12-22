@@ -18,6 +18,11 @@ DATA_YEAR = 2023
 STEPS_PER_YEAR = 8760  # hours per year
 
 
+def annuity(rate: float, years: float) -> float:
+    """Share of an investment paid back each year (annuity factor)."""
+    return rate / (1 - (1 + rate) ** -years)
+
+
 def model_years(element: Element) -> list[int]:
     """Reference year plus interval steps."""
     system = element.config.system

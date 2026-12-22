@@ -5,7 +5,7 @@ demand
 ------
 
 Step 1
-Flat demand: hydrogen energy (LHV) of 10% or 25% of the year's national electricity demand (universal access, rising use), split equally over the coastal hydrogen sites NAM_HYPHEN, NAM_WALVIS, which a free hydrogen link joins (the model chooses where to produce). 10%: ; 25%: ; no_hydrogen: none. Island: wind, solar, storage and electrolysers built at the sites, no grid line; grid: plus a free line from each site to its grid node.
+Flat demand: hydrogen energy (LHV) of 10% or 25% or 50% of the year's national electricity demand (universal access, rising use). 10%: ; 25%: ; 50%: ; no_hydrogen: none. Grid-connected: delivered at NAM_COAST, produced from the grid regions; island: delivered at ISL_COAST, produced by the island system (mirror nodes without demand, trade, existing plants or power lines).
 
 **Citations**
 
@@ -23,22 +23,20 @@ Flat demand: hydrogen energy (LHV) of 10% or 25% of the year's national electric
     - **ecb_domestic_consumption**: Electricity Control Board (2024). Electricity Supply Industry Statistical Bulletin 2022. Electricity Control Board, Namibia. https://www.ecb.org.na/wp-content/uploads/2024/02/ECB-Statistical-Bulletin-2022-draft-3.pdf. Note: Table 6 (domestic consumption) and Table 3 (domestic customers)
     - **nampower_demand**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
     - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
+    - **glcep**: Ministry of Mines and Energy, Namibia (2025). Geospatial Least-Cost Electrification Plan: cost of universal access. The Brief, 14 April 2025. https://thebrief.com.na/2025/04/namibia-electrifies-2634-households-in-two-years/. Note: Figures of the 2022 plan as reported by The Brief; the plan itself not checked
+    - **bank_of_namibia**: Bank of Namibia (2026). Quarterly Bulletin: foreign exchange rates and consumer price index. Bank of Namibia Quarterly Bulletin (December 2024, March 2026). https://www.bon.com.na. Note: Annual averages computed from the monthly period averages; 2023 N$/EUR from the December 2024 bulletin, Table IV.J, p. 147; CPI from the March 2026 bulletin
+    - **nsa_census**: Namibia Statistics Agency (2024). Namibia 2023 Population and Housing Census Main Report. Namibia Statistics Agency, Windhoek. https://census.nsanamibia.com/wp-content/uploads/2024/10/2023-Population-and-Housing-Census-Main-Report-28-Oct-2024.pdf. Note: Table 2.1 (population 2011 and 2023), Table 7.8 (households and main source of lighting: electricity from mains, solar energy); node: the region's model node (nodes.csv)
   - **manual_real_gdp_growth**: ZEN Namibia (2026). Namibia real GDP growth. ZEN Namibia, data/raw_data/02-carrier/manual_gdp/real_gdp_growth.csv.. Note: Compiled from the Namibia Statistics Agency, World Bank and IMF (source column)
   - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
   - **nirp**: Ministry of Mines and Energy, Namibia (2022). NIRP Review and Update 2022: load forecast. National Integrated Resource Plan (NIRP) 2022, as cited in the TMP (2023) least-cost study for Namibia. https://www.internationalrivers.org/wp-content/uploads/sites/86/2023/07/TMP-report-Namibia-2023.pdf. Note: 2.7% per year average growth of electricity demand 2021-2040
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
-- **interconnectors**:
-  - **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
-  - **manual_transmission**: ZEN Namibia (2026). NamPower transmission lines between the model's Namibian nodes. ZEN Namibia, data/raw_data/03-technology/manual_transmission/corridors.csv.. Note: Compiled from NamPower ECC renewal applications (MEFT EIA portal, 2020-2025), World Bank P177328 appraisal (2023), Windhoek Express (2024) and Windhoek Observer (2026)
-  - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
-  - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
 
 availability_export
 -------------------
 
 Step 1
-Export runs only: hydrogen export at the sites up to the flat output of the 25% island case; none otherwise.
+Export runs only: hydrogen export at the port up to the flat output of the 25% island case; none otherwise.
 
 **Citations**
 
@@ -56,16 +54,14 @@ Export runs only: hydrogen export at the sites up to the flat output of the 25% 
     - **ecb_domestic_consumption**: Electricity Control Board (2024). Electricity Supply Industry Statistical Bulletin 2022. Electricity Control Board, Namibia. https://www.ecb.org.na/wp-content/uploads/2024/02/ECB-Statistical-Bulletin-2022-draft-3.pdf. Note: Table 6 (domestic consumption) and Table 3 (domestic customers)
     - **nampower_demand**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
     - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
+    - **glcep**: Ministry of Mines and Energy, Namibia (2025). Geospatial Least-Cost Electrification Plan: cost of universal access. The Brief, 14 April 2025. https://thebrief.com.na/2025/04/namibia-electrifies-2634-households-in-two-years/. Note: Figures of the 2022 plan as reported by The Brief; the plan itself not checked
+    - **bank_of_namibia**: Bank of Namibia (2026). Quarterly Bulletin: foreign exchange rates and consumer price index. Bank of Namibia Quarterly Bulletin (December 2024, March 2026). https://www.bon.com.na. Note: Annual averages computed from the monthly period averages; 2023 N$/EUR from the December 2024 bulletin, Table IV.J, p. 147; CPI from the March 2026 bulletin
+    - **nsa_census**: Namibia Statistics Agency (2024). Namibia 2023 Population and Housing Census Main Report. Namibia Statistics Agency, Windhoek. https://census.nsanamibia.com/wp-content/uploads/2024/10/2023-Population-and-Housing-Census-Main-Report-28-Oct-2024.pdf. Note: Table 2.1 (population 2011 and 2023), Table 7.8 (households and main source of lighting: electricity from mains, solar energy); node: the region's model node (nodes.csv)
   - **manual_real_gdp_growth**: ZEN Namibia (2026). Namibia real GDP growth. ZEN Namibia, data/raw_data/02-carrier/manual_gdp/real_gdp_growth.csv.. Note: Compiled from the Namibia Statistics Agency, World Bank and IMF (source column)
   - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
   - **nirp**: Ministry of Mines and Energy, Namibia (2022). NIRP Review and Update 2022: load forecast. National Integrated Resource Plan (NIRP) 2022, as cited in the TMP (2023) least-cost study for Namibia. https://www.internationalrivers.org/wp-content/uploads/sites/86/2023/07/TMP-report-Namibia-2023.pdf. Note: 2.7% per year average growth of electricity demand 2021-2040
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
-- **interconnectors**:
-  - **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
-  - **manual_transmission**: ZEN Namibia (2026). NamPower transmission lines between the model's Namibian nodes. ZEN Namibia, data/raw_data/03-technology/manual_transmission/corridors.csv.. Note: Compiled from NamPower ECC renewal applications (MEFT EIA portal, 2020-2025), World Bank P177328 appraisal (2023), Windhoek Express (2024) and Windhoek Observer (2026)
-  - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
-  - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
 
 availability_export_yearly
 --------------------------
@@ -89,22 +85,20 @@ No yearly cap; export is limited hourly.
     - **ecb_domestic_consumption**: Electricity Control Board (2024). Electricity Supply Industry Statistical Bulletin 2022. Electricity Control Board, Namibia. https://www.ecb.org.na/wp-content/uploads/2024/02/ECB-Statistical-Bulletin-2022-draft-3.pdf. Note: Table 6 (domestic consumption) and Table 3 (domestic customers)
     - **nampower_demand**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
     - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
+    - **glcep**: Ministry of Mines and Energy, Namibia (2025). Geospatial Least-Cost Electrification Plan: cost of universal access. The Brief, 14 April 2025. https://thebrief.com.na/2025/04/namibia-electrifies-2634-households-in-two-years/. Note: Figures of the 2022 plan as reported by The Brief; the plan itself not checked
+    - **bank_of_namibia**: Bank of Namibia (2026). Quarterly Bulletin: foreign exchange rates and consumer price index. Bank of Namibia Quarterly Bulletin (December 2024, March 2026). https://www.bon.com.na. Note: Annual averages computed from the monthly period averages; 2023 N$/EUR from the December 2024 bulletin, Table IV.J, p. 147; CPI from the March 2026 bulletin
+    - **nsa_census**: Namibia Statistics Agency (2024). Namibia 2023 Population and Housing Census Main Report. Namibia Statistics Agency, Windhoek. https://census.nsanamibia.com/wp-content/uploads/2024/10/2023-Population-and-Housing-Census-Main-Report-28-Oct-2024.pdf. Note: Table 2.1 (population 2011 and 2023), Table 7.8 (households and main source of lighting: electricity from mains, solar energy); node: the region's model node (nodes.csv)
   - **manual_real_gdp_growth**: ZEN Namibia (2026). Namibia real GDP growth. ZEN Namibia, data/raw_data/02-carrier/manual_gdp/real_gdp_growth.csv.. Note: Compiled from the Namibia Statistics Agency, World Bank and IMF (source column)
   - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
   - **nirp**: Ministry of Mines and Energy, Namibia (2022). NIRP Review and Update 2022: load forecast. National Integrated Resource Plan (NIRP) 2022, as cited in the TMP (2023) least-cost study for Namibia. https://www.internationalrivers.org/wp-content/uploads/sites/86/2023/07/TMP-report-Namibia-2023.pdf. Note: 2.7% per year average growth of electricity demand 2021-2040
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
-- **interconnectors**:
-  - **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
-  - **manual_transmission**: ZEN Namibia (2026). NamPower transmission lines between the model's Namibian nodes. ZEN Namibia, data/raw_data/03-technology/manual_transmission/corridors.csv.. Note: Compiled from NamPower ECC renewal applications (MEFT EIA portal, 2020-2025), World Bank P177328 appraisal (2023), Windhoek Express (2024) and Windhoek Observer (2026)
-  - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
-  - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
 
 price_export
 ------------
 
 Step 1
-Export runs: assumed export price at the sites, EUR 3/kg, EUR 4/kg, EUR 5/kg, EUR 6/kg (EUR 30/MWh per EUR/kg at the LHV).
+Export runs: assumed export price at the port, EUR 3/kg, EUR 4/kg, EUR 5/kg, EUR 6/kg, EUR 4/kg, EUR 5/kg (EUR 30/MWh per EUR/kg at the LHV).
 
 **Citations**
 
@@ -122,13 +116,11 @@ Export runs: assumed export price at the sites, EUR 3/kg, EUR 4/kg, EUR 5/kg, EU
     - **ecb_domestic_consumption**: Electricity Control Board (2024). Electricity Supply Industry Statistical Bulletin 2022. Electricity Control Board, Namibia. https://www.ecb.org.na/wp-content/uploads/2024/02/ECB-Statistical-Bulletin-2022-draft-3.pdf. Note: Table 6 (domestic consumption) and Table 3 (domestic customers)
     - **nampower_demand**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
     - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
+    - **glcep**: Ministry of Mines and Energy, Namibia (2025). Geospatial Least-Cost Electrification Plan: cost of universal access. The Brief, 14 April 2025. https://thebrief.com.na/2025/04/namibia-electrifies-2634-households-in-two-years/. Note: Figures of the 2022 plan as reported by The Brief; the plan itself not checked
+    - **bank_of_namibia**: Bank of Namibia (2026). Quarterly Bulletin: foreign exchange rates and consumer price index. Bank of Namibia Quarterly Bulletin (December 2024, March 2026). https://www.bon.com.na. Note: Annual averages computed from the monthly period averages; 2023 N$/EUR from the December 2024 bulletin, Table IV.J, p. 147; CPI from the March 2026 bulletin
+    - **nsa_census**: Namibia Statistics Agency (2024). Namibia 2023 Population and Housing Census Main Report. Namibia Statistics Agency, Windhoek. https://census.nsanamibia.com/wp-content/uploads/2024/10/2023-Population-and-Housing-Census-Main-Report-28-Oct-2024.pdf. Note: Table 2.1 (population 2011 and 2023), Table 7.8 (households and main source of lighting: electricity from mains, solar energy); node: the region's model node (nodes.csv)
   - **manual_real_gdp_growth**: ZEN Namibia (2026). Namibia real GDP growth. ZEN Namibia, data/raw_data/02-carrier/manual_gdp/real_gdp_growth.csv.. Note: Compiled from the Namibia Statistics Agency, World Bank and IMF (source column)
   - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
   - **nirp**: Ministry of Mines and Energy, Namibia (2022). NIRP Review and Update 2022: load forecast. National Integrated Resource Plan (NIRP) 2022, as cited in the TMP (2023) least-cost study for Namibia. https://www.internationalrivers.org/wp-content/uploads/sites/86/2023/07/TMP-report-Namibia-2023.pdf. Note: 2.7% per year average growth of electricity demand 2021-2040
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town
-- **interconnectors**:
-  - **dea_technology_data_transport**: Danish Energy Agency (2025). Technology Data for Energy Transport. Danish Energy Agency; values from PyPSA technology-data costs_2025.csv. https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy. Note: Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros
-  - **manual_transmission**: ZEN Namibia (2026). NamPower transmission lines between the model's Namibian nodes. ZEN Namibia, data/raw_data/03-technology/manual_transmission/corridors.csv.. Note: Compiled from NamPower ECC renewal applications (MEFT EIA portal, 2020-2025), World Bank P177328 appraisal (2023), Windhoek Express (2024) and Windhoek Observer (2026)
-  - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
-  - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town

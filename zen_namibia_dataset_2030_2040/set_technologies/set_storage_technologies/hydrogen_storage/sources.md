@@ -11,7 +11,7 @@ capacity_limit
 --------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_HYPHEN, NAM_WALVIS; zero elsewhere.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_NORTH, NAM_CENTRAL, NAM_COAST, NAM_SOUTH, ISL_NORTH, ISL_CENTRAL, ISL_COAST, ISL_SOUTH; zero elsewhere.
 
 opex_specific_fixed
 -------------------
@@ -59,7 +59,7 @@ capacity_limit_energy
 ---------------------
 
 Step 1
-Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_HYPHEN, NAM_WALVIS; zero elsewhere.
+Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_NORTH, NAM_CENTRAL, NAM_COAST, NAM_SOUTH, ISL_NORTH, ISL_CENTRAL, ISL_COAST, ISL_SOUTH; zero elsewhere.
 
 opex_specific_fixed_energy
 --------------------------

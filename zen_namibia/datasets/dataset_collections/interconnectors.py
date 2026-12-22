@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pandas as pd
 from zen_creator import Attribute, Dataset, DatasetCollection, Element
-from zen_creator.utils.scenario import Scenario
 
 from zen_namibia.datasets.dataset_collections._sources import cite
 from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
@@ -15,7 +14,6 @@ from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 from zen_namibia.datasets.datasets.technology.dea_transport import DEATransport
 from zen_namibia.datasets.datasets.technology.manual_transmission import ManualTransmission
 from zen_namibia.datasets.datasets.technology.sapp import edge_name
-from zen_namibia.scenarios import GRID_CONNECTED, scenarios
 from zen_namibia.utils import DATA_YEAR, investment_years, model_years
 
 
@@ -25,9 +23,9 @@ class Interconnectors(DatasetCollection):
     - NamPower's corridors: circuits x assumed capacity per circuit by voltage;
       later lines (Auas-Gerus 2024, second Auas-Kokerboom 2028) from their year;
       expandable in the investment years at the DEA overhead line cost per MW-km,
-      over the great-circle distance x a length factor;
-    - hydrogen sites to their grid node: only in the grid-connected hydrogen
-      scenarios, unlimited and free.
+      over the great-circle distance x a length factor; half the cost is charged on
+      each direction, so a line built both ways pays its cost once;
+    - hydrogen pipelines (hydrogen_link) from each node to its system's port.
     Cross-border trade is at the nodes (ElectricityTrade), not on lines.
     """
 
@@ -68,33 +66,25 @@ class Interconnectors(DatasetCollection):
         """Edges with capacity in the last model year."""
         return self.capacities(max(model_years(element))).index
 
-    def hydrogen_edges(self) -> pd.Index:
-        """Both directions between each pair of off-grid hydrogen sites (hydrogen_link
-        only; the power_line has no capacity on them)."""
-        sites = self.data["manual_nodes"].hydrogen_nodes()
-        return pd.Index([edge_name(a, b) for a in sites for b in sites if a != b], name="edge")
-
-    def grid_connection_edges(self) -> pd.Index:
-        """Both directions between each hydrogen site and its grid node (power_line,
-        only in the grid-connected hydrogen scenarios)."""
+    def pipeline_edges(self) -> pd.Index:
+        """One hydrogen pipeline from each node to its system's hydrogen port (grid
+        regions to NAM_COAST, island nodes to ISL_COAST)."""
         nodes = self.data["manual_nodes"]
-        grid = nodes.profile_nodes()
-        return pd.Index([e for site in nodes.hydrogen_nodes()
-                         for e in (edge_name(site, grid[site]), edge_name(grid[site], site))],
-                        name="edge")
+        edges = []
+        for role, members in (("domestic", nodes.domestic_nodes()), ("island", nodes.island_nodes())):
+            port = nodes.hydrogen_port(role)
+            edges += [edge_name(n, port) for n in members if n != port]
+        return pd.Index(edges, name="edge")
 
     def get_set_edges(self, element: Element) -> Attribute:
-        """One directed edge per direction of each line, the hydrogen links and the
-        hydrogen sites' grid connections."""
-        edges = (self._edges(element).append(self.hydrogen_edges())
-                 .append(self.grid_connection_edges()))
+        """One directed edge per direction of each line, plus the hydrogen pipelines."""
+        edges = self._edges(element).append(self.pipeline_edges()).drop_duplicates()
         return element.set_edges.set_data(
             df=pd.DataFrame([edge.split("-") for edge in edges],
                             columns=["node_from", "node_to"], index=edges),
-            source=cite(self, "One edge per direction of each NamPower corridor, between the "
-                              "hydrogen sites (hydrogen link only) and from each site to its "
-                              "grid node (grid-connected scenario only).", "manual_transmission",
-                        "manual_nodes"),
+            source=cite(self, "One edge per direction of each NamPower corridor, plus one "
+                              "hydrogen pipeline edge from each node to its system's hydrogen "
+                              "port.", "manual_transmission", "manual_nodes"),
         )
 
     def _per_year(self, element: Element, name: str, years: list[int]) -> pd.DataFrame:
@@ -127,23 +117,14 @@ class Interconnectors(DatasetCollection):
 
     def get_capacity_limit(self, element: Element) -> Attribute:
         """Lines in service in the data year; unlimited corridors in the investment
-        years; in the grid-connected hydrogen scenarios, also unlimited lines from
-        the hydrogen sites to the grid."""
+        years."""
         df = self._per_year(element, "capacity_limit", model_years(element))
-        later = investment_years(element)
-        df.loc[df.index.get_level_values("year").isin(later), "capacity_limit"] = inf
-        connections = pd.DataFrame(
-            {"capacity_limit": inf},
-            index=pd.MultiIndex.from_product([self.grid_connection_edges(), later],
-                                             names=["edge", "year"]))
-        grid = [Scenario(name, df=pd.concat([df, connections]))
-                for name, _, _, h in scenarios(element) if h in GRID_CONNECTED]
+        df.loc[df.index.get_level_values("year").isin(investment_years(element)),
+               "capacity_limit"] = inf
         return element.capacity_limit.set_data(
-            default_value=0.0, unit=element.power_unit, df=df, scenarios=grid,
+            default_value=0.0, unit=element.power_unit, df=df,
             source=cite(self, self._description("Lines in service in the data year")
-                        + " Expandable without limit in the investment years. Grid-connected "
-                          "hydrogen scenarios: unlimited, free lines from each hydrogen site to "
-                          "its grid node (connection cost not modelled)."),
+                        + " Expandable without limit in the investment years."),
         )
 
     def length_km(self, edge: str) -> float:
@@ -152,48 +133,66 @@ class Interconnectors(DatasetCollection):
         return (self.data["manual_nodes"].distance_km(*edge.split("-"))
                 * self.data["assumptions"].value("line_length_factor"))
 
-    def _all_edges(self, element: Element) -> pd.Index:
-        return self._edges(element).append(self.grid_connection_edges())
+    def _edges_of(self, element: Element) -> pd.Index:
+        """The power line's or the hydrogen pipeline's edges."""
+        return self.pipeline_edges() if element.name == "hydrogen_link" else self._edges(element)
 
-    def _per_edge(self, element: Element, name: str, value) -> pd.DataFrame:
-        """value(edge) on each edge; zero on the hydrogen sites' (free) grid connections."""
-        free = set(self.grid_connection_edges())
-        edges = self._all_edges(element)
-        return pd.DataFrame({name: [0.0 if e in free else value(e) for e in edges]}, index=edges)
+    def _costs(self, element: Element) -> tuple[str, str, float]:
+        """DEA key prefix, name and share of the cost charged per directed edge: half
+        for lines (both directions are built), all for the one-way pipelines."""
+        if element.name == "hydrogen_link":
+            return "h2_pipeline", "hydrogen pipeline", 1.0
+        return "hvac_overhead", "overhead AC line", 0.5
 
     def get_capex_per_distance(self, element: Element) -> Attribute:
-        """DEA overhead line capex per MW-km on each direction of the corridors;
-        zero on the hydrogen sites' grid connections."""
-        dea = self.data["dea_technology_data_transport"]
-        capex = dea.value("hvac_overhead_capex")
+        """DEA capex per MW-km, halved per direction for lines."""
+        key, what, share = self._costs(element)
+        capex = self.data["dea_technology_data_transport"].value(f"{key}_capex")
+        edges = self._edges_of(element)
         return element.capex_per_distance_transport.set_data(
-            default_value=capex, unit=f"Euro/({element.power_unit}*km)",
-            df=self._per_edge(element, "capex_per_distance_transport", lambda e: capex),
-            source=cite(self, f"Danish Energy Agency overhead AC line, EUR {capex:,.0f}/MW/km "
-                              "(2025 euros, not deflated), charged on each direction built; "
-                              "zero on the hydrogen sites' grid connections.",
-                        "dea_technology_data_transport"),
+            default_value=0.0, unit=f"Euro/({element.power_unit}*km)",
+            df=pd.DataFrame({"capex_per_distance_transport": share * capex}, index=edges),
+            source=cite(self, f"{what.capitalize()}: EUR {capex:,.0f}/MW/km (2025 euros, not "
+                              "deflated)" + (", half on each direction, so a line built both "
+                                             "ways pays its cost once" if share < 1 else "")
+                              + ".", "dea_technology_data_transport"),
         )
 
     def get_opex_specific_fixed(self, element: Element) -> Attribute:
-        """DEA fixed O&M share x capex per MW of each edge."""
+        """DEA fixed O&M share x capex x length, halved per direction for lines."""
+        key, what, share = self._costs(element)
         dea = self.data["dea_technology_data_transport"]
-        per_km = dea.value("hvac_overhead_fixed_om") * dea.value("hvac_overhead_capex")
+        per_km = share * dea.value(f"{key}_fixed_om") * dea.value(f"{key}_capex")
+        edges = self._edges_of(element)
         return element.opex_specific_fixed.set_data(
             default_value=0.0, unit=f"Euro/{element.power_unit}",
-            df=self._per_edge(element, "opex_specific_fixed",
-                              lambda e: per_km * self.length_km(e)),
-            source=cite(self, "Danish Energy Agency fixed O&M of overhead AC lines "
-                              f"({dea.value('hvac_overhead_fixed_om'):.1%} of capex per year) x "
-                              "line length.", "dea_technology_data_transport", "assumptions"),
+            df=pd.DataFrame({"opex_specific_fixed": [per_km * self.length_km(e) for e in edges]},
+                            index=edges),
+            source=cite(self, f"Fixed O&M of the {what} "
+                              f"({dea.value(f'{key}_fixed_om'):.1%} of capex per year) x length"
+                              + (", half on each direction" if share < 1 else "") + ".",
+                        "dea_technology_data_transport", "assumptions"),
         )
 
     def get_lifetime(self, element: Element) -> Attribute:
+        key, what, _ = self._costs(element)
         dea = self.data["dea_technology_data_transport"]
         return element.lifetime.set_data(
-            default_value=int(dea.value("hvac_overhead_lifetime")), unit="1",
-            source=cite(self, "Danish Energy Agency lifetime of overhead AC lines.",
-                        "dea_technology_data_transport"))
+            default_value=int(dea.value(f"{key}_lifetime")), unit="1",
+            source=cite(self, f"Lifetime of the {what}.", "dea_technology_data_transport"))
+
+    def get_pipeline_capacity_limit(self, element: Element) -> Attribute:
+        """Hydrogen pipelines: none in the data year, unlimited later."""
+        later = set(investment_years(element))
+        rows = {(edge, year): (inf if year in later else 0.0)
+                for edge in self.pipeline_edges() for year in model_years(element)}
+        return element.capacity_limit.set_data(
+            default_value=0.0, unit=element.power_unit,
+            df=pd.DataFrame({"capacity_limit": list(rows.values())},
+                            index=pd.MultiIndex.from_tuples(list(rows), names=["edge", "year"])),
+            source=cite(self, "Assumption: a hydrogen pipeline from each node to its system's "
+                              "port, unlimited from the first investment year.", "manual_nodes"),
+        )
 
     def get_capacity_lower_limit(self, element: Element) -> Attribute:
         """Lines commissioned after the data year are built by their year."""
@@ -210,8 +209,8 @@ class Interconnectors(DatasetCollection):
         )
 
     def get_distance(self, element: Element) -> Attribute:
-        """Line length per edge (length_km), for the capex per MW-km."""
-        edges = self._all_edges(element)
+        """Line or pipeline length per edge (length_km), for the capex per MW-km."""
+        edges = self._edges_of(element)
         factor = self.data["assumptions"].value("line_length_factor")
         return element.distance.set_data(
             default_value=0.0, unit="km",

@@ -1,14 +1,16 @@
 # ZEN Namibia
 
 ZEN-garden model of the Namibian electricity system, built with zen-creator.
-Two runs, both on 1,000 representative hours:
+Two runs: planning on 250 representative hours (same cost within 0.1% as 1,000; the
+committed 2030/2040 results are still the 1,000-hour runs), calibration on 1,000:
 
-- **planning** (default): 2030 and 2040 with investment, for twelve named
+- **planning** (default): 2030 and 2040 with investment, for sixteen named
   scenarios: a 2 x 2 of access (constant access rate / universal by 2040) and use
   per household (constant / rising) without hydrogen, and universal access with
-  rising use plus hydrogen at 10% or 25% of electricity demand, islanded at the
-  coast or grid-connected, or islanded and sold at €3–6/kg
-  (`zen_namibia/scenarios.py`; see Scenarios in
+  rising use plus hydrogen at 10%, 25% or 50% of electricity demand, made by an
+  island system or from the grid, or by the island system and sold at €3–6/kg; plus three
+  sensitivities (SAPP prices +2%/yr, imports at most 20% of demand, Baynes at a 5%
+  discount rate) on two demand cases (`zen_namibia/scenarios.py`; see Scenarios in
   `data/raw_data/README.md`).
 - **calibration**: 2023 only, the existing fleet, dispatch only; to compare
   with NamPower's 2023 figures.
@@ -21,8 +23,8 @@ not costed year by year. Solving every year 2023–2040 needs about 20 million
 constraints per scenario (Euler, not a 16 GB PC).
 
 Nodes: Namibia in four grid regions (`NAM_NORTH`, `NAM_CENTRAL`, `NAM_COAST`,
-`NAM_SOUTH`) joined by NamPower's corridors, two coastal hydrogen sites
-(`NAM_HYPHEN` near Lüderitz, `NAM_WALVIS` at Walvis Bay). No neighbour nodes:
+`NAM_SOUTH`) joined by NamPower's corridors, and their island mirrors
+(`ISL_*`) for the off-grid hydrogen system. No neighbour nodes:
 imports arrive at `NAM_SOUTH` (South Africa) and `NAM_NORTH` (Zambia, Zimbabwe;
 Angola from 2029).
 
@@ -43,6 +45,10 @@ Run from this folder (`ZEN_Namibia/`):
    `data/zen_namibia_config_calibration_2023.yaml`.
 2. `python run_zen_garden.py [planning|calibration]` solves it into
    `outputs_2030_2040/` or `outputs_dispatch_2023/`.
+3. After a change that moves the no-hydrogen imports, run
+   `python cap_hydrogen_imports.py`, then rebuild and re-solve the hydrogen
+   scenarios: it writes their import caps
+   (`data/raw_data/05-assumptions/no_hydrogen_imports.csv`).
 
 Configs, dataset and output folders are set in `global_vars.py`.
 
@@ -69,6 +75,7 @@ element folder of the built dataset has a `sources.md`.
 - `zen_namibia/scenarios.py`: scenario names and the selected runs;
   `zen_namibia/utils.py`: model years and capacity tables.
 - `create_model.py` builds the dataset, `run_zen_garden.py` solves it,
+  `cap_hydrogen_imports.py` writes the hydrogen runs' import caps,
   `global_vars.py` holds the shared paths.
 
 ## Model in brief
@@ -88,10 +95,14 @@ Details and sources are in `data/raw_data/README.md`.
   households, plus new connections from the census and the UN population);
   split over the regions each year: large customers (mines, desalination) at
   their region with start and end years, new connections 70% in the North,
-  the rest by distributor sales. Shares North/Central/Coast/South: 29/35/27/9%
-  (2023), 28/32/32/9% (2030), 29/35/28/9% (2040); same hourly shape everywhere. A bottom-up
+  the rest by distributor sales. Shares North/Central/Coast/South: 29/33/28/9%
+  (2023), 28/31/33/8% (2030), 28/34/29/9% (2040); same hourly shape everywhere. A bottom-up
   projection (GDP, large customers, households: 5,055 GWh in 2040) is kept
   for comparison only.
+- Network losses: counted once. Node demand is at sales level (NamPower's
+  energy less its 12.9% losses in 2023, on all but large customers), and the
+  lines lose 2.3%/100 km, the rate at which the 2023 calibration run loses
+  NamPower's 525 GWh. Hydrogen pipelines lose 1.8%/1,000 km (compression).
 - Weather: all wind, solar and hydro profiles come from ERA5 2023 hourly
   weather (Open-Meteo archive) at each existing plant, with the plant's
   settings from its Renewables.ninja file (tracking, tilt, turbine, hub
@@ -99,25 +110,27 @@ Details and sources are in `data/raw_data/README.md`.
   hourly pattern, scaled to the 2014–2023 mean and the CMIP6 climate change.
 - New PV and wind at every Namibian node (wind at North and Central from
   ERA5 at the node, capacity factor 21% and 15%); engines and biomass at
-  any grid region; batteries at any Namibian node; electrolysers and hydrogen
-  storage only at the hydrogen sites. These have no electricity demand and
-  no grid line; `NAM_HYPHEN` borrows the South's solar profile,
-  `NAM_WALVIS` the Coast's. Their wind is hourly ERA5 wind at 100 m
-  through a Vestas V112-3.3 MW power curve (capacity factor 41% at
-  Lüderitz, 23% at Walvis Bay, also used for new Coast wind).
-- Baynes hydro (Kunene, with Angola): committed from 2040 (commissioning 2032–2035),
+  any grid region; batteries, electrolysers and hydrogen storage at any node.
+  New Coast wind uses ERA5 wind at Walvis Bay (23%). The island nodes copy
+  their grid region's wind and solar profiles and have no electricity demand,
+  trade, existing plants or power lines.
+- Baynes hydro (Kunene, with Angola): optional (not forced) from 2040 (commissioning 2032–2035),
   Namibia's half (440.5 MW, 805 GWh/yr) at USD 1,716/kW; Ruacana's
   seasonal shape, scaled to its energy and the CMIP6 rainfall change.
 - Planned projects (`planned_projects.csv`: TeraSun Arandis PV, Hyphen, Zhero
   and HopHydro renewables) are not forced; the build checks that each lies at
   a node where its technology can expand.
-- Hydrogen: flat demand of 10% or 25% of electricity demand (16–62 kt/yr;
-  the strategy's 1–5 Mt/yr is no longer modelled), half at each site; a free virtual
-  `hydrogen_link` joins the sites, so the model chooses where to produce and
-  sizes each site's wind, solar, batteries, electrolysers and storage freely.
-  Export runs: no demand; hydrogen sells at the sites at €3, 4, 5 or 6/kg, up
-  to the 25% case's flat output (152 MW in 2030, 237 MW in 2040), so the model
-  chooses how much to produce.
+- Hydrogen: flat demand of 10%, 25% or 50% of electricity demand (16–106 kt/yr;
+  the strategy's 1–5 Mt/yr is no longer modelled), delivered at `NAM_COAST`
+  (grid) or `ISL_COAST` (island). Pipelines (`hydrogen_link`, €382/MW/km,
+  European Hydrogen Backbone) bring it from the other nodes. Hydrogen runs may
+  import at most the no-hydrogen run's electricity per node and year
+  (`cap_hydrogen_imports.py`, written from the no-hydrogen results).
+  Export runs: no demand; hydrogen sells at `ISL_COAST` at €3, 4, 5 or 6/kg, up
+  to the 25% case's flat output (150 MW in 2030, 201 MW in 2040), so the model
+  chooses how much to produce. Grid export runs (€4 and €5/kg): the same from the
+  grid at `NAM_COAST`, with electricity exports at the SAPP price instead of
+  €1/MWh, so the model chooses between exporting hydrogen and electricity.
 - Costs: capex of solar PV, onshore wind, batteries and electrolysers is
   held to 2030 and falls by 2040 with the IEA's World Energy Outlook 2024
   projections (Stated Policies): PV -16%, wind -8%, electrolysers -15%,
@@ -125,12 +138,16 @@ Details and sources are in `data/raw_data/README.md`.
   engine variable O&M is the NIRP's less its fuel part (€9.5/MWh).
 - Corridors between regions carry circuits x an assumed capacity per voltage;
   from 2030 they can be expanded at €750/MW/km (Danish Energy Agency) over
-  1.25 x the great-circle distance, each direction paid separately.
+  1.25 x the great-circle distance, half the cost on each direction, so a
+  line built both ways pays its cost once.
 - Trade: imports at `NAM_SOUTH` (SAPP day-ahead price by time of use, up to
   575 MW) and `NAM_NORTH` (ZESCO and ZPC contracts at NamPower's average import
   price, up to 260 MW, plus 300 MW from Angola over the planned ANNA link from
   2029, at the same price); exports only at `NAM_SOUTH`, capped at that price so
-  contract imports cannot be resold.
+  contract imports cannot be resold (2023: 14 GWh net exports). From 2030
+  exports earn a token €1/MWh: only surplus is exported, so plants are built
+  for demand and hydrogen, not SAPP sales. The charts credit that surplus at
+  the 2023 SAPP price after solving.
 - Costs: NamPower prices and coal price; Anixas I HFO price estimated from the
   NIRP 2020 price and INSEE market prices; NIRP O&M scaled to 2023 with CPI;
   PV O&M from IRENA, wind O&M from the EU Reference Scenario 2020 (21 EUR/kW/yr

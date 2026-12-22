@@ -24,7 +24,7 @@ capacity_limit
 --------------
 
 Step 1
-Existing wind fleet per node in 2023; unlimited in later years (assumption) at the nodes with a profile: NAM_COAST, NAM_SOUTH, NAM_HYPHEN, NAM_WALVIS, NAM_NORTH, NAM_CENTRAL; zero elsewhere. Planned projects (not forced) are within this: NAM_HYPHEN 3,750 MW.
+Existing wind fleet per node in 2023; unlimited in later years (assumption) at the nodes with a profile: NAM_COAST, NAM_SOUTH, ISL_NORTH, ISL_CENTRAL, ISL_COAST, ISL_SOUTH, NAM_NORTH, NAM_CENTRAL; zero elsewhere. Planned projects (not forced) are within this: NAM_SOUTH 3,750 MW.
 
 **Citations**
 
@@ -49,7 +49,7 @@ max_load
 --------
 
 Step 1
-Hourly output of the wind plants at each node from ERA5 weather at the plant (Open-Meteo archive) and the plant's settings in its Renewables.ninja file (turbine power curve from the Renewables.ninja VWF model with its farm smoothing, hub height; ERA5 10 m and 100 m wind with a power-law shear), weighted by installed capacity; at NAM_SOUTH scaled to a 34.8% annual capacity factor (NamPower P50 yield of the Rosh Pinah wind farm); at NAM_HYPHEN, NAM_WALVIS (no wind plants), ERA5 wind at 100 m converted with the Vestas V112-3.3 MW power curve of the Renewables.ninja model, smoothed as in that model.
+Hourly output of the wind plants at each node from ERA5 weather at the plant (Open-Meteo archive) and the plant's settings in its Renewables.ninja file (turbine power curve from the Renewables.ninja VWF model with its farm smoothing, hub height; ERA5 10 m and 100 m wind with a power-law shear), weighted by installed capacity; at NAM_SOUTH scaled to a 34.8% annual capacity factor (NamPower P50 yield of the Rosh Pinah wind farm); ISL_NORTH uses the profile of NAM_NORTH, ISL_CENTRAL uses the profile of NAM_CENTRAL, ISL_COAST uses the profile of NAM_COAST, ISL_SOUTH uses the profile of NAM_SOUTH; at NAM_NORTH, NAM_CENTRAL, NAM_COAST (no representative wind plant), ERA5 wind at 100 m converted with the Vestas V112-3.3 MW power curve of the Renewables.ninja model, smoothed as in that model.
 
 **Citations**
 

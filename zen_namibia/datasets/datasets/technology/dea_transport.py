@@ -9,8 +9,9 @@ from zen_namibia.datasets.datasets._item_table import ItemValues, read_item_tabl
 
 
 class DEATransport(ItemValues, Dataset[pd.DataFrame]):
-    """Overhead AC line capex (EUR/MW/km), fixed O&M share and lifetime from the
-    Danish Energy Agency's transport catalogue, via PyPSA technology-data."""
+    """Overhead AC line and hydrogen pipeline capex (EUR/MW/km), fixed O&M share
+    and lifetime from the Danish Energy Agency's transport catalogue (pipeline
+    capex: European Hydrogen Backbone), via PyPSA technology-data."""
 
     name = "dea_technology_data_transport"
 
@@ -22,7 +23,8 @@ class DEATransport(ItemValues, Dataset[pd.DataFrame]):
             publication="Danish Energy Agency; values from PyPSA technology-data costs_2025.csv",
             publication_year=2025,
             url="https://ens.dk/en/analyses-and-statistics/technology-data-transport-energy",
-            note="Datasheet 1.6 el trans OH (HVAC overhead), 2025 euros",
+            note="Datasheets 1.6 el trans OH (HVAC overhead) and H2 140 (hydrogen pipeline), "
+                 "2025 euros",
         )
 
     def _set_path(self) -> Path:

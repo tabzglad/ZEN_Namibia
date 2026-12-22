@@ -24,7 +24,7 @@ capacity_limit
 --------------
 
 Step 1
-Existing solar fleet per node in 2023; unlimited in later years (assumption) at the nodes with a profile: NAM_CENTRAL, NAM_SOUTH, NAM_NORTH, NAM_COAST, NAM_HYPHEN, NAM_WALVIS; zero elsewhere. Planned projects (not forced) are within this: NAM_COAST 81 MW, NAM_HYPHEN 3,750 MW, NAM_WALVIS 5,100 MW.
+Existing solar fleet per node in 2023; unlimited in later years (assumption) at the nodes with a profile: NAM_CENTRAL, NAM_SOUTH, NAM_NORTH, NAM_COAST, ISL_NORTH, ISL_CENTRAL, ISL_COAST, ISL_SOUTH; zero elsewhere. Planned projects (not forced) are within this: NAM_COAST 5,181 MW, NAM_SOUTH 3,750 MW.
 
 **Citations**
 
@@ -49,7 +49,7 @@ max_load
 --------
 
 Step 1
-Hourly output of the solar plants at each node from ERA5 weather at the plant (Open-Meteo archive) and the plant's settings in its Renewables.ninja file (single-axis tracking or fixed tilt and orientation, system loss; Hay-Davies transposition, NOCT cell temperature, -0.4%/K), weighted by installed capacity; after 2023: the 2023 pattern scaled to the 2014-2023 ERA5 mean and the CMIP6 change; NAM_HYPHEN uses the profile of NAM_SOUTH, NAM_WALVIS uses the profile of NAM_COAST.
+Hourly output of the solar plants at each node from ERA5 weather at the plant (Open-Meteo archive) and the plant's settings in its Renewables.ninja file (single-axis tracking or fixed tilt and orientation, system loss; Hay-Davies transposition, NOCT cell temperature, -0.4%/K), weighted by installed capacity; after 2023: the 2023 pattern scaled to the 2014-2023 ERA5 mean and the CMIP6 change; ISL_NORTH uses the profile of NAM_NORTH, ISL_CENTRAL uses the profile of NAM_CENTRAL, ISL_COAST uses the profile of NAM_COAST, ISL_SOUTH uses the profile of NAM_SOUTH.
 
 **Citations**
 

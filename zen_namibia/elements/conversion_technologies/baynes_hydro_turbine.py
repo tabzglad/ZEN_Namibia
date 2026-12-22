@@ -15,7 +15,7 @@ from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
 
 
 class BaynesHydroTurbine(ConversionTechnology):
-    """Baynes hydropower on the Kunene: Namibia's share in the North, committed from
+    """Baynes hydropower on the Kunene: Namibia's share in the North, optional from
     the first model year after commissioning."""
 
     name: str = "baynes_hydro_turbine"
@@ -38,9 +38,6 @@ class BaynesHydroTurbine(ConversionTechnology):
 
     def _set_conversion_factor(self) -> Attribute:
         return self.conversion_factor
-
-    def _set_capacity_lower_limit(self) -> Attribute:
-        return BaynesHydro(self.source_path).get_capacity_limit(self, lower=True)
 
     def _set_capacity_limit(self) -> Attribute:
         return BaynesHydro(self.source_path).get_capacity_limit(self)

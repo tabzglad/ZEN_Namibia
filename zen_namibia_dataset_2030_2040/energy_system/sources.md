@@ -40,7 +40,7 @@ set_nodes
 ---------
 
 Step 1
-Four Namibian regions (North, Central, Coast, South) and the coastal hydrogen sites (near Luderitz and at Walvis Bay).
+Four Namibian regions (North, Central, Coast, South) and their island mirrors for the off-grid hydrogen system.
 
 **Citation**
 
@@ -50,7 +50,7 @@ set_edges
 ---------
 
 Step 1
-One edge per direction of each NamPower corridor, between the hydrogen sites (hydrogen link only) and from each site to its grid node (grid-connected scenario only).
+One edge per direction of each NamPower corridor, plus one hydrogen pipeline edge from each node to its system's hydrogen port.
 
 **Citations**
 
