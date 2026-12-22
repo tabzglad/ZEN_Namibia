@@ -1,8 +1,8 @@
 # ZEN Namibia
 
 ZEN-garden model of the Namibian electricity system, built with zen-creator.
-Two runs: planning on 250 representative hours (same cost within 0.1% as 1,000; the
-committed 2030/2040 results are still the 1,000-hour runs), calibration on 1,000:
+Two runs: planning on 250 representative hours (same cost within 0.1% as 1,000),
+calibration on 1,000:
 
 - **planning** (default): 2030 and 2040 with investment, for sixteen named
   scenarios: a 2 x 2 of access (constant access rate / universal by 2040) and use

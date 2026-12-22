@@ -4,7 +4,7 @@
 ## Model in short
 Details and sources are in `data/raw_data/README.md`.
 
-- **2023 calibration:** the 2023 fleet over 8,760 hours, no investment, cost-driven dispatch.
+- **2023 calibration:** the 2023 fleet over 8,760 hours (solved on 1,000 aggregated time steps), no investment, cost-driven dispatch.
 - **2030/2040 planning:** the model builds what is cheapest to meet demand in 2030 and 2040 (250 time steps).
 - **Nodes:** Namibia in four regions (North, Central, Coast, South), plus four island nodes for off-grid hydrogen. South Africa, Zambia and Zimbabwe are trade only. Angola and Botswana are not modelled.
 - **Trade:** SAPP transfer limits (575 MW South Africa, 180 MW Zambia, 428 MW Kariba). Imports from South Africa at the hourly SAPP price; from Zambia and Zimbabwe at NamPower's average import price (€95/MWh).
@@ -21,7 +21,7 @@ Details and sources are in `data/raw_data/README.md`.
 ### Other model changes
 - **Exports:** from 2030, exports earn a token €1/MWh, so the model only exports surplus that would otherwise be curtailed; the old 539 GWh cap is gone. 2023 keeps the SAPP price, capped at €95/MWh. In the charts, surplus exports are credited at the 2023 SAPP price.
 - **Import cap sensitivity:** 20% of demand, NamPower's 80% self-sufficiency target (was 10%).
-- **PV, wind and battery cost year (not yet committed):** their project costs (Sores Gaib PV 2025, Lüderitz wind 2023, Omburu battery 2025) were held flat to 2030, while electrolysers used the IEA's 2030 cost. Now brought to 2030 with the IEA's change: PV x0.702 (€812k → €570k/MW), wind x0.951 (€1.40m → €1.33m/MW), battery x0.766. All 20 runs re-solved.
+- **PV, wind and battery cost year:** their project costs (Sores Gaib PV 2025, Lüderitz wind 2023, Omburu battery 2025) were held flat to 2030, while electrolysers used the IEA's 2030 cost. Now brought to 2030 with the IEA's change: PV x0.702 (€812k → €570k/MW), wind x0.951 (€1.40m → €1.33m/MW), battery x0.766. All 20 runs re-solved.
 
 
 ### The 20 planning runs and why
@@ -60,3 +60,12 @@ All hydrogen runs use universal access with rising use. They may not import more
 5. **NEW** Growth limits: cap how fast solar, wind and electrolysers can be built each year (`max_diffusion_rate`).
 6. **NEW** Low-cost electrolyser sensitivity (electrolysers are 40–45% of the hydrogen budget).
 7. **NEW** Flexible domestic hydrogen demand (hydrogen made in cheap hours, as in the export runs).
+8. **NEW (review)** Hydrogen pipelines are priced as a 48-inch EU backbone (€382/MW/km) but carry ~120 MW; use a small-pipeline cost.
+9. **NEW (review)** New households reach 2,751 kWh/yr in 5 years; new rural connections typically use 500–1,200 kWh.
+10. **NEW (review)** "25% hydrogen" is 25% of demand incl. losses (29% of the demand the model meets): fix the label or the formula.
+11. **NEW (review)** Time zones: PV and wind are UTC, SAPP prices local (UTC+2); check the demand profile.
+12. **NEW (review)** Import contract end dates are ignored: ZPC (80 MW) should end in 2030.
+13. **NEW (review)** Line losses are per km over node distances, longer than the real lines (Auas–Gerus 687 vs 287 km).
+14. **NEW (review)** South wind is capped at 70% output (profile squeezed to a P50 from a cancelled project).
+15. **NEW (review)** IEA table: EU onshore wind 2050 is $780/kW, likely a typo (others ~$1,400); makes 2040 wind ~5% too cheap.
+16. **NEW (review)** Smaller: Angola link 300 MW firm without a contract; electrolyser stack replacement not in O&M; constant-use runs' 2025 base uses rising use; hydro season from local rainfall.
