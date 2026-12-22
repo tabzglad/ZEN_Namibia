@@ -16,7 +16,7 @@ Details and sources are in `data/raw_data/README.md`.
 ### Line losses
 - Power lines lose 2.3e-4 per km (2.3% per 100 km) based on the NamPower reports. Hydrogen pipelines lose 1.8e-5 per km (compression).
 - **Losses are counted once.** Demand is at sales level (what customers are billed), and the lines carry the losses on top. In 2023: demand 3,530 GWh + losses 522 GWh = 4,052 GWh, against 4,055 GWh fed in.
-- **Household:** losses are grossed up, then taken down by ×0.845 (the lines add the losses). Before: 1.149 × 0.845 = 0.97, so 3% too low (39 GWh in 2030, 71 GWh in 2040). Now: 1.184 × 0.845 = 1, so exact.
+- **Household:** household demand is grossed up for losses, then taken down by ×0.845 (the lines add the losses). Before: 1.149 × 0.845 = 0.97, so 3% too low (39 GWh in 2030, 71 GWh in 2040). Now: 1.184 × 0.845 = 1, so exact.
 
 ### Other model changes
 - **Exports:** from 2030, exports earn a token €1/MWh, so the model only exports surplus that would otherwise be curtailed; the old 539 GWh cap is gone. 2023 keeps the SAPP price, capped at €95/MWh. In the charts, surplus exports are credited at the 2023 SAPP price.
