@@ -79,7 +79,7 @@ capex_specific_conversion
 -------------------------
 
 Step 1
-Capex per MW of Sores Gaib (Rosh Pinah) PV, 100 MW, N$1.621 bn; 2023 Bank of Namibia N$/EUR rate. Held up to 2030; later years scaled by the IEA's projected change from 2030 (WEO 2024, Stated Policies, linear between the table's years, mean over its regions): x0.844 in 2040.
+Capex per MW of Sores Gaib (Rosh Pinah) PV, 100 MW, N$1.621 bn; 2023 Bank of Namibia N$/EUR rate. Brought from 2025 to 2030 with the IEA's projected change (x0.702); later years scaled by the IEA's projected change from 2030 (WEO 2024, Stated Policies, linear between the table's years, mean over its regions): x0.844 in 2040.
 
 **Citations**
 

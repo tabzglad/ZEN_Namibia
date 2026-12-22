@@ -53,7 +53,7 @@ capex_specific_storage
 ----------------------
 
 Step 1
-Capex per MW of Omburu BESS, 51 MW / 51 MWh, N$500 m (1-hour battery); 2023 Bank of Namibia N$/EUR rate. Whole 1-hour cost split 53.5% power, 46.5% energy (DEA ratio, assumptions). Held up to 2030; later years scaled by the IEA's projected change from 2030 (WEO 2024, Stated Policies, linear between the table's years, mean over its regions): x0.838 in 2040.
+Capex per MW of Omburu BESS, 51 MW / 51 MWh, N$500 m (1-hour battery); 2023 Bank of Namibia N$/EUR rate. Whole 1-hour cost split 53.5% power, 46.5% energy (DEA ratio, assumptions). Brought from 2025 to 2030 with the IEA's projected change (x0.766); later years scaled by the IEA's projected change from 2030 (WEO 2024, Stated Policies, linear between the table's years, mean over its regions): x0.838 in 2040.
 
 **Citations**
 
@@ -68,7 +68,7 @@ capex_specific_storage_energy
 -----------------------------
 
 Step 1
-Capex per MWh of storage of Omburu BESS, 51 MW / 51 MWh, N$500 m (1-hour battery); 2023 Bank of Namibia N$/EUR rate. Whole 1-hour cost split 53.5% power, 46.5% energy (DEA ratio, assumptions). Held up to 2030; later years scaled by the IEA's projected change from 2030 (WEO 2024, Stated Policies, linear between the table's years, mean over its regions): x0.838 in 2040.
+Capex per MWh of storage of Omburu BESS, 51 MW / 51 MWh, N$500 m (1-hour battery); 2023 Bank of Namibia N$/EUR rate. Whole 1-hour cost split 53.5% power, 46.5% energy (DEA ratio, assumptions). Brought from 2025 to 2030 with the IEA's projected change (x0.766); later years scaled by the IEA's projected change from 2030 (WEO 2024, Stated Policies, linear between the table's years, mean over its regions): x0.838 in 2040.
 
 **Citations**
 

@@ -76,7 +76,7 @@ capex_specific_conversion
 -------------------------
 
 Step 1
-Capex per MW of Luderitz wind (Cerim, IPP), 50 MW, N$1.4 bn; 2023 Bank of Namibia N$/EUR rate. Held up to 2030; later years scaled by the IEA's projected change from 2030 (WEO 2024, Stated Policies, linear between the table's years, mean over its regions): x0.921 in 2040.
+Capex per MW of Luderitz wind (Cerim, IPP), 50 MW, N$1.4 bn; 2023 Bank of Namibia N$/EUR rate. Brought from 2023 to 2030 with the IEA's projected change (x0.951); later years scaled by the IEA's projected change from 2030 (WEO 2024, Stated Policies, linear between the table's years, mean over its regions): x0.921 in 2040.
 
 **Citations**
 

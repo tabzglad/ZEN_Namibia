@@ -35,7 +35,7 @@ opex_specific_variable:
   default_value: 0.0
   unit: Euro/MWh
 opex_specific_fixed:
-  default_value: 6571.683522607677
+  default_value: 5031.445196996503
   unit: Euro/MW
 carbon_intensity_technology:
   default_value: 0.0
@@ -56,10 +56,10 @@ self_discharge:
   default_value: 0.0
   unit: '1'
 capex_specific_storage:
-  default_value: 262867.3409043071
+  default_value: 201257.8078798601
   unit: Euro/MW
 capex_specific_storage_energy:
-  default_value: 228473.48321589304
+  default_value: 174925.0105871681
   unit: Euro/MWh
 capacity_addition_min_energy:
   default_value: 0.0
@@ -86,7 +86,7 @@ capacity_investment_existing_energy:
   default_value: 0.0
   unit: MWh
 opex_specific_fixed_energy:
-  default_value: 5711.837080397327
+  default_value: 4373.125264679203
   unit: Euro/MWh
 energy_to_power_ratio_min:
   default_value: 1.0
