@@ -67,6 +67,9 @@ class NamPowerProjectCosts(Dataset[pd.DataFrame]):
     def reference_project(self, technology: str) -> str:
         return str(self.data.loc[technology, "reference_project"])
 
+    def cost_year(self, technology: str) -> int:
+        return int(self.data.loc[technology, "cost_year"])
+
     def get_lifetime(self, element: Element) -> Attribute:
         return element.lifetime.set_data(
             default_value=int(self._value(element.name, "lifetime_years")), unit="1",

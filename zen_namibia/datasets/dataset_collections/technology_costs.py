@@ -42,6 +42,8 @@ IEA_PROJECTION = {
     "onshore_wind_turbine": "wind_onshore",
     "battery": "battery",
 }
+# Capex brought from its project's cost year to COST_BASE_YEAR with the IEA projection.
+TO_BASE_YEAR = {"photovoltaics", "onshore_wind_turbine", "battery"}
 # Technologies whose fixed O&M is an assumed share of capex.
 FIXED_OM_SHARE = {
     "biomass_power_plant": "biomass_fixed_om_share",
@@ -86,18 +88,28 @@ class TechnologyCosts(DatasetCollection):
         share = self.data["assumptions"].value("battery_power_cost_share")
         return share if power else 1.0 - share
 
+    def _to_base_year(self, technology: str) -> float:
+        """IEA cost change from the project's cost year to COST_BASE_YEAR (1 if not
+        in TO_BASE_YEAR)."""
+        if technology not in TO_BASE_YEAR:
+            return 1.0
+        year = self.data["nampower_project_costs"].cost_year(technology)
+        return self.data["iea_weo_2024_cost_projections"].factor(
+            IEA_PROJECTION[technology], COST_BASE_YEAR, year)
+
     def capex_per_mw(self, technology: str) -> float:
         costs = self.data["nampower_project_costs"]
         if technology == "battery":
-            return self._money.nad_to_euro(
-                costs.capex_nad_per_mwh(technology) * self._battery_share(power=True))
-        return self._money.nad_to_euro(costs.capex_nad_per_mw(technology))
+            value = costs.capex_nad_per_mwh(technology) * self._battery_share(power=True)
+        else:
+            value = costs.capex_nad_per_mw(technology)
+        return self._money.nad_to_euro(value) * self._to_base_year(technology)
 
     def capex_per_mwh(self, technology: str) -> float:
         value = self.data["nampower_project_costs"].capex_nad_per_mwh(technology)
         if technology == "battery":
             value *= self._battery_share(power=False)
-        return self._money.nad_to_euro(value)
+        return self._money.nad_to_euro(value) * self._to_base_year(technology)
 
     def _capex_source(self, technology: str, per: str):
         project = self.data["nampower_project_costs"].reference_project(technology)
@@ -109,7 +121,13 @@ class TechnologyCosts(DatasetCollection):
             keys.append("assumptions")
         if technology in IEA_PROJECTION:
             iea = self.data["iea_weo_2024_cost_projections"]
-            text += (f" Held up to {COST_BASE_YEAR}; later years scaled by the IEA's projected "
+            if technology in TO_BASE_YEAR:
+                year = self.data["nampower_project_costs"].cost_year(technology)
+                text += (f" Brought from {year} to {COST_BASE_YEAR} with the IEA's projected "
+                         f"change (x{self._to_base_year(technology):.3f}); later")
+            else:
+                text += f" Held up to {COST_BASE_YEAR}; later"
+            text += (f" years scaled by the IEA's projected "
                      f"change from {COST_BASE_YEAR} (WEO 2024, Stated Policies, linear between "
                      "the table's years, mean over its regions): "
                      f"x{iea.factor(IEA_PROJECTION[technology], 2040, COST_BASE_YEAR):.3f} in 2040.")

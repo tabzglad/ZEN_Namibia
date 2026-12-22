@@ -21,6 +21,7 @@ Details and sources are in `data/raw_data/README.md`.
 ### Other model changes
 - **Exports:** from 2030, exports earn a token €1/MWh, so the model only exports surplus that would otherwise be curtailed; the old 539 GWh cap is gone. 2023 keeps the SAPP price, capped at €95/MWh. In the charts, surplus exports are credited at the 2023 SAPP price.
 - **Import cap sensitivity:** 20% of demand, NamPower's 80% self-sufficiency target (was 10%).
+- **PV, wind and battery cost year (not yet committed):** their project costs (Sores Gaib PV 2025, Lüderitz wind 2023, Omburu battery 2025) were held flat to 2030, while electrolysers used the IEA's 2030 cost. Now brought to 2030 with the IEA's change: PV x0.702 (€812k → €570k/MW), wind x0.951 (€1.40m → €1.33m/MW), battery x0.766. All 20 runs re-solved.
 
 
 ### The 20 planning runs and why
@@ -36,13 +37,13 @@ Details and sources are in `data/raw_data/README.md`.
 
 All hydrogen runs use universal access with rising use. They may not import more electricity than the no-hydrogen run, nor build new biomass, so neither is used to make hydrogen.
 
-### Main results (20 runs)
-- **Self-sufficiency 2040:** 71–72%; 80–81% with the import cap (2023: 46%, NamPower 42%).
-- **Import cap:** +€11–13m/yr and 310–375 MW more wind. The charts show it €6–10m *cheaper*, because they credit the extra surplus exports at the SAPP price.
-- **Surplus exports:** 323 GWh (2030), 454 GWh (2040).
-- **Universal access:** +€21m/yr (2030), +€102m/yr (2040).
-- **25% hydrogen:** +€130–172m/yr (2030), +€164–214m/yr (2040); €3.0/kg grid, €3.8–4.2/kg island.
-- **Hydrogen exports at €4/kg (2030 / 2040):** island 18 / 47 kt, grid 27 / 49 kt. At €5/kg close to the cap (~39 / 53 kt).
+### Main results (20 runs, with PV, wind and battery at 2030 cost)
+- **Self-sufficiency 2040:** about 73%; 80–81% with the import cap (2023: 46%, NamPower 42%).
+- **Import cap:** +€9m/yr and about 200 MW more wind. The charts show it €5–7m *cheaper*, because they credit the extra surplus exports at the SAPP price.
+- **Surplus exports:** 435 GWh (2030), 584 GWh (2040).
+- **Universal access:** +€20m/yr (2030), +€95m/yr (2040).
+- **25% hydrogen:** +€116–149m/yr (2030), +€139–186m/yr (2040); €2.5–2.9/kg grid, €3.3–3.6/kg island.
+- **Hydrogen exports (2030 / 2040):** at €3/kg island 17 / 45 kt; at €4/kg island 35 / 48 kt, grid 36 / 51 kt; from €5/kg close to the cap (~39 / 53 kt).
 
 ### Charts (local only: `ZEN_Namibia_reconciled/outputs/scenarios/`)
 - `cost_waterfall.png`, `cost_waterfall_2040.png`, `cost_additions.png`: what access and hydrogen add to the yearly cost.
