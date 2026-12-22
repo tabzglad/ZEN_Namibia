@@ -85,7 +85,6 @@ household, without hydrogen; hydrogen is added to universal access with rising u
 | `universal_access_2040_rising_use_hydrogen_export_{4,5}eur_grid` | `100` | `rising` | export at €4–5/kg from the grid (`NAM_COAST`); electricity exports at the SAPP price, so the model chooses between the two |
 | `…_no_hydrogen_sapp_price_rising` (constant/constant and universal/rising) | | | none; SAPP prices +2%/yr |
 | `…_no_hydrogen_imports_max_20pct` (same two cases) | | | none; imports ≤20% of demand (80% self-sufficiency, NamPower's 2030 target) |
-| `…_no_hydrogen_baynes_discount_5pct` (same two cases) | | | none; Baynes at a 5% discount rate |
 
 - **Access** `const`: the 2023 access rate (59.5%) is held as households grow;
   `100`: 70% in 2030 (Mission 300 compact), universal in 2040. (`80` and `90`
@@ -112,10 +111,7 @@ household, without hydrogen; hydrogen is added to universal access with rising u
   universal access with rising use): SAPP import prices rising
   `sapp_price_growth` (2%/yr) from 2023, contract and export prices unchanged;
   or yearly imports at most `import_cap_share` (20%: NamPower's 80% self-sufficiency target for 2030) of national demand, split
-  between South and North by their import limits; or Baynes financed at
-  `baynes_discount_rate` (5%, concessional), its capex scaled by the ratio of the
-  50-year annuities (x0.670), as the model's discount rate is system-wide.
-  All illustrative.
+  between South and North by their import limits. All illustrative.
 
 Demand is split into non-household and household demand
 (`ElectricityDemand`, `ElectricityAccess`):
@@ -135,7 +131,8 @@ Demand is split into non-household and household demand
   no grid demand. A new grid home ramps up over five years to today's
   average use per grid household (2,751 kWh/yr, ECB household sales 2022).
 - Household sales are grossed up for network losses by NamPower's 2023
-  energy use / sales (1.149); node demand then takes all losses out again, as they are modelled on the lines.
+  energy use / sales without large customers (1.184); node demand takes the same factor off again (x0.845), so
+  households reach the meter at their sales and the losses sit on the lines.
 
 | 2040 demand (GWh) | Households | Total |
 | --- | --- | --- |

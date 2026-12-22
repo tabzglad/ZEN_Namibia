@@ -22,7 +22,6 @@ may not build new biomass, so neither is used to make hydrogen.
 Sensitivities (no hydrogen, on the lowest and highest demand case):
     sapp_rising    SAPP import prices rise every year
     import_cap_20  imports at most 20% of demand (80% self-sufficiency)
-    baynes_5pct    Baynes hydro financed at 5% instead of 8%
 """
 from __future__ import annotations
 
@@ -52,10 +51,10 @@ SELECTED = (
     ("100", "rising", "grid_export_5"),
 )
 # Sensitivity runs: (access, use, sensitivity), all without hydrogen.
-SENSITIVITIES = tuple((a, u, t) for t in ("sapp_rising", "import_cap_20", "baynes_5pct")
+SENSITIVITIES = tuple((a, u, t) for t in ("sapp_rising", "import_cap_20")
                       for a, u in (("const", "const"), ("100", "rising")))
 TRADE_NAMES = {"base": "", "sapp_rising": "_sapp_price_rising",
-               "import_cap_20": "_imports_max_20pct", "baynes_5pct": "_baynes_discount_5pct"}
+               "import_cap_20": "_imports_max_20pct"}
 ACCESS_NAMES = {"const": "constant_access_rate",
                 "80": "access_80pct_by_2040", "90": "access_90pct_by_2040",
                 "100": "universal_access_2040"}

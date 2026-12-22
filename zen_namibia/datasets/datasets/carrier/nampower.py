@@ -78,10 +78,12 @@ class NamPowerDemand(Dataset[pd.DataFrame]):
             raise ValueError("demand_mw values must be non-negative")
         return data
 
-    def loss_factor(self, year: int) -> float:
-        """System demand / sales in Namibia: grosses sales up for network losses."""
+    def loss_factor(self, year: int, metered_gwh: float = 0.0) -> float:
+        """Energy fed in / sales: grosses sales up for grid losses. ``metered_gwh``
+        (large customers, without losses) is left out of both."""
         row = self.demand_in(year)
-        return float(row["energy_consumption_gwh"]) / float(row["sales_namibia_gwh"])
+        return ((float(row["energy_consumption_gwh"]) - metered_gwh)
+                / (float(row["sales_namibia_gwh"]) - metered_gwh))
 
     def demand_in(self, year: int) -> pd.Series:
         """Row of demand.csv for a year."""

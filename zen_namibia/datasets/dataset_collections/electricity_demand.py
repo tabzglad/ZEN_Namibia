@@ -132,10 +132,7 @@ class ElectricityDemand(DatasetCollection):
         """Factor that removes grid losses from demand (not from large customers,
         whose demand is metered): NamPower's 2023 sales / energy fed in. The
         power lines model the losses instead, so they are counted once."""
-        row = self.data["nampower_demand"].demand_in(DATA_YEAR)
-        large = self._large(DATA_YEAR).sum()
-        return ((float(row["sales_namibia_gwh"]) - large)
-                / (float(row["energy_consumption_gwh"]) - large))
+        return 1.0 / self.data["electricity_access"].loss_factor()
 
     def yearly_variation(self, element: Element, access: str = "const",
                          use: str = "rising") -> pd.DataFrame:

@@ -12,6 +12,7 @@ from zen_namibia.datasets.datasets.carrier.ecb_statistical_bulletin import (
     ECBDomesticConsumption,
 )
 from zen_namibia.datasets.datasets.carrier.glcep import ElectrificationPlan
+from zen_namibia.datasets.datasets.carrier.manual_large_customers import ManualLargeCustomers
 from zen_namibia.datasets.datasets.carrier.mission_300 import NationalEnergyCompact
 from zen_namibia.datasets.datasets.carrier.nampower import NamPowerDemand
 from zen_namibia.datasets.datasets.carrier.nsa_census import NSACensus
@@ -52,6 +53,7 @@ class ElectricityAccess(DatasetCollection):
             "glcep": ElectrificationPlan(self.source_path),
             "bank_of_namibia": BankOfNamibia(self.source_path),
             "nsa_census": NSACensus(self.source_path),
+            "manual_large_customers": ManualLargeCustomers(self.source_path),
         }
 
     @property
@@ -140,8 +142,15 @@ class ElectricityAccess(DatasetCollection):
             (self.new_connections(y, access) - self.new_connections(y - 1, access))
             * share * self.new_connection_kwh(year - y + 1)
             for y in range(base + 1, year + 1))
-        losses = self.data["nampower_demand"].loss_factor(base) / 1e6
+        losses = self.loss_factor() / 1e6  # kWh to GWh
         return existing * losses, new * losses
+
+    def loss_factor(self) -> float:
+        """Grid losses on demand other than large customers (2023): households are
+        grossed up by it and the demand data takes it off again, so they cancel."""
+        base = self.base_year()
+        large = float(self.data["manual_large_customers"].by_node(base).sum())
+        return self.data["nampower_demand"].loss_factor(base, large)
 
     def household_gwh(self, year: int, access: str, use: str = "rising") -> float:
         """Household demand at system level (GWh)."""
@@ -191,6 +200,6 @@ class ElectricityAccess(DatasetCollection):
                 f"of all): ECB household sales, {self.existing_use_kwh():,.0f} kWh each; "
                 f"constant, or +{a('household_use_growth'):.0%}/yr (rising use). New connections: "
                 f"{a('new_connection_grid_share'):.0%} on the grid, reaching the use per grid "
-                f"household over {a('new_connection_ramp_years'):.0f} years. Sales x NamPower's demand/sales "
-                f"ratio ({self.data['nampower_demand'].loss_factor(self.base_year()):.3f}) "
-                "for network losses.")
+                f"household over {a('new_connection_ramp_years'):.0f} years. Sales x "
+                f"{self.loss_factor():.3f} for grid losses (NamPower's energy fed in / sales, "
+                "without large customers).")

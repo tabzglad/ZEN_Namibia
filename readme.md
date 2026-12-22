@@ -8,9 +8,8 @@ committed 2030/2040 results are still the 1,000-hour runs), calibration on 1,000
   scenarios: a 2 x 2 of access (constant access rate / universal by 2040) and use
   per household (constant / rising) without hydrogen, and universal access with
   rising use plus hydrogen at 10%, 25% or 50% of electricity demand, made by an
-  island system or from the grid, or by the island system and sold at €3–6/kg; plus three
-  sensitivities (SAPP prices +2%/yr, imports at most 20% of demand, Baynes at a 5%
-  discount rate) on two demand cases (`zen_namibia/scenarios.py`; see Scenarios in
+  island system or from the grid, or by the island system and sold at €3–6/kg; plus two
+  sensitivities (SAPP prices +2%/yr, imports at most 20% of demand) on two demand cases (`zen_namibia/scenarios.py`; see Scenarios in
   `data/raw_data/README.md`).
 - **calibration**: 2023 only, the existing fleet, dispatch only; to compare
   with NamPower's 2023 figures.
