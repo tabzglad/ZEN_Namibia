@@ -14,26 +14,6 @@
     "sub_folder": "",
     "param_map": {}
   },
-  "constant_access_rate_constant_use_no_hydrogen_baynes_discount_5pct": {
-    "baynes_hydro_turbine": {
-      "capex_specific_conversion": {
-        "default_op": 0.6701103523617465
-      }
-    },
-    "electricity": {
-      "demand_yearly_variation": {
-        "file": "demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen_baynes_discount_5pct"
-      }
-    },
-    "hydrogen": {
-      "demand_yearly_variation": {
-        "file": "demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen_baynes_discount_5pct"
-      }
-    },
-    "base_scenario": "constant_access_rate_constant_use_no_hydrogen_baynes_discount_5pct",
-    "sub_folder": "",
-    "param_map": {}
-  },
   "constant_access_rate_constant_use_no_hydrogen_imports_max_20pct": {
     "electricity": {
       "demand_yearly_variation": {
@@ -430,26 +410,6 @@
       }
     },
     "base_scenario": "universal_access_2040_rising_use_no_hydrogen",
-    "sub_folder": "",
-    "param_map": {}
-  },
-  "universal_access_2040_rising_use_no_hydrogen_baynes_discount_5pct": {
-    "baynes_hydro_turbine": {
-      "capex_specific_conversion": {
-        "default_op": 0.6701103523617465
-      }
-    },
-    "electricity": {
-      "demand_yearly_variation": {
-        "file": "demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen_baynes_discount_5pct"
-      }
-    },
-    "hydrogen": {
-      "demand_yearly_variation": {
-        "file": "demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen_baynes_discount_5pct"
-      }
-    },
-    "base_scenario": "universal_access_2040_rising_use_no_hydrogen_baynes_discount_5pct",
     "sub_folder": "",
     "param_map": {}
   },
